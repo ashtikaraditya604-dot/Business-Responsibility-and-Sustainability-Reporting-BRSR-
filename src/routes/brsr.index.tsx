@@ -98,12 +98,12 @@ useEffect(() => {
   useEffect(() => {
   if (loading) return;
 
-  if (!user) {
-    navigate({
-      to: "/brsr/login",
-    });
-    return;
-  }
+ if (!user) {
+  navigate({
+    to: "/brsr/pre-login",
+  });
+  return;
+}
 
   if (!identityReady) {
     return;

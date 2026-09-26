@@ -19,6 +19,10 @@ import {
   useAuth,
 } from "@/context/AuthContext";
 
+import {
+  addTenantUser,
+} from "@/lib/brsrFirestore";
+
 type Tenant = {
   id: string;
   tenantId?: string;
@@ -54,6 +58,12 @@ export default function BRSTenantManagement() {
   const [tenantUrl, setTenantUrl] =
     useState("");
 
+  const [appAdminName, setAppAdminName] =
+    useState("");
+
+  const [appAdminEmail, setAppAdminEmail] =
+    useState("");
+
   const loadTenants = async () => {
     try {
       setLoading(true);
@@ -79,9 +89,9 @@ export default function BRSTenantManagement() {
           .filter(
             (tenant) =>
               tenant.status !==
-                "inactive" &&
+              "inactive" &&
               tenant.applications?.brsr !==
-                false,
+              false,
           );
 
       setTenants(tenantList);
@@ -118,12 +128,32 @@ export default function BRSTenantManagement() {
     const trimmedUrl =
       tenantUrl.trim();
 
+      const trimmedAppAdminName =
+  appAdminName.trim();
+
+const trimmedAppAdminEmail =
+  appAdminEmail.trim().toLowerCase();
+
     if (!trimmedName) {
       setError(
         "Please enter an organization name.",
       );
       return;
     }
+
+    if (!trimmedAppAdminName) {
+  setError(
+    "Please enter the App Admin name.",
+  );
+  return;
+}
+
+if (!trimmedAppAdminEmail) {
+  setError(
+    "Please enter the App Admin email.",
+  );
+  return;
+}
 
     try {
       setCreating(true);
@@ -167,11 +197,20 @@ export default function BRSTenantManagement() {
         },
       );
 
+      await addTenantUser(tenantId, {
+  name: trimmedAppAdminName,
+  email: trimmedAppAdminEmail,
+  role: "AppAdmin",
+});
+
       /*
        * Clear form.
        */
       setTenantName("");
       setTenantUrl("");
+
+      setAppAdminName("");
+setAppAdminEmail("");
 
       /*
        * Reload tenant list.
@@ -361,6 +400,58 @@ export default function BRSTenantManagement() {
                 }}
               />
             </div>
+
+            {/* Initial App Admin Name */}
+
+<div>
+  <label
+    htmlFor="app-admin-name"
+    className="block text-sm font-semibold text-[#1A0F2E]"
+  >
+    Initial App Admin Name
+  </label>
+
+  <input
+    id="app-admin-name"
+    type="text"
+    value={appAdminName}
+    onChange={(event) =>
+      setAppAdminName(event.target.value)
+    }
+    placeholder="Enter App Admin name"
+    className="mt-2 w-full rounded-xl border px-4 py-3 outline-none"
+    style={{
+      borderColor: "#ECE9F4",
+      color: "#1A0F2E",
+    }}
+  />
+</div>
+
+{/* Initial App Admin Email */}
+
+<div>
+  <label
+    htmlFor="app-admin-email"
+    className="block text-sm font-semibold text-[#1A0F2E]"
+  >
+    Initial App Admin Email
+  </label>
+
+  <input
+    id="app-admin-email"
+    type="email"
+    value={appAdminEmail}
+    onChange={(event) =>
+      setAppAdminEmail(event.target.value)
+    }
+    placeholder="admin@example.com"
+    className="mt-2 w-full rounded-xl border px-4 py-3 outline-none"
+    style={{
+      borderColor: "#ECE9F4",
+      color: "#1A0F2E",
+    }}
+  />
+</div>
 
           </div>
 

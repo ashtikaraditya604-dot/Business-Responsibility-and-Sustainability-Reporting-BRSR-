@@ -110,9 +110,14 @@ export const Route = createFileRoute(
           //    folders
           // --------------------------------
 
-          await deleteCloudinaryFolderTree(
-            reportFolder,
-          );
+          try {
+            await deleteCloudinaryFolderTree(reportFolder);
+          } catch (folderError) {
+            console.warn(
+              "Cloudinary folder cleanup failed, continuing report deletion:",
+              folderError,
+            );
+          }
 
           return Response.json({
             success: true,

@@ -7,7 +7,7 @@ import {
 } from "react";
 
 import {
-  collection,
+  collectionGroup,
   getDocs,
   query,
   where,
@@ -37,6 +37,7 @@ type TenantApplications = {
 
 type UserProfile = {
   email?: string;
+  name?: string;
   role?: string;
   tenantId?: string;
   tenantName?: string;
@@ -229,30 +230,29 @@ export function AuthProvider({
 
 
           /*
-           * REGULAR TENANT USER
-           *
-           * Find user inside
-           * UserProfileMaster.
-           */
-          try {
-            const profileQuery =
-              query(
-                collection(
-                  firestore,
-                  "UserProfileMaster",
-                ),
-                where(
-                  "email",
-                  "==",
-                  email,
-                ),
-              );
+ * REGULAR TENANT USER
+ *
+ * Find user inside
+ * tenantUsers subcollections.
+ */
+try {
+  const profileQuery =
+    query(
+      collectionGroup(
+        firestore,
+        "tenantUsers",
+      ),
+      where(
+        "email",
+        "==",
+        email,
+      ),
+    );
 
-
-            const snapshot =
-              await getDocs(
-                profileQuery,
-              );
+  const snapshot =
+    await getDocs(
+      profileQuery,
+    );
 
 
             /*

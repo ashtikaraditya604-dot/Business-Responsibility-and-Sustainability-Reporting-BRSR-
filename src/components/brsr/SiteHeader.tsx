@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
+
 import { Link, useRouterState } from "@tanstack/react-router";
+
 import {
   Bookmark,
   Download,
   LogOut,
   Menu,
   Printer,
+  Users,
   X,
 } from "lucide-react";
+
 import { ThemeToggle } from "./ThemeToggle";
 import { useBookmarks } from "@/lib/bookmarks";
 import { OmneVuLogo } from "./OmneVuLogo";
@@ -23,14 +27,33 @@ const navLinks = [
 
 const navBase =
   "whitespace-nowrap rounded-full px-3.5 py-2 text-[0.95rem] font-medium transition-colors hover:bg-surface-elevated hover:text-foreground";
+
 const navActive = "bg-surface-subtle text-foreground";
 
 export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [principlesOpen, setPrinciplesOpen] = useState(false);
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+
+  const pathname = useRouterState({
+    select: (s) => s.location.pathname,
+  });
+
+  const search = useRouterState({
+    select: (s) => s.location.search,
+  });
+
+  const reportId =
+    typeof search === "object" &&
+    search !== null &&
+    "reportId" in search
+      ? String(search.reportId || "")
+      : "";
+
+  const isReportOpen = Boolean(reportId);
+
   const { items: bookmarks } = useBookmarks();
-  const { logout } = useAuth();
+  const { user, logout, isAppAdmin } = useAuth();
 
   useEffect(() => {
     setMobileOpen(false);
@@ -42,7 +65,8 @@ export function SiteHeader() {
       data-site-header
       className="band-dark no-print sticky top-0 z-50 border-b border-border shadow-[0_1px_0_rgba(255,255,255,0.04)]"
     >
-      <div className="mx-auto flex max-w-[90rem] items-center gap-6 px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-[90rem] items-center gap-5 px-4 py-3.5 pr-10 sm:px-6 lg:px-8">
+        {/* Logo + BRSR - always visible */}
         <Link
           to="/brsr"
           search={(prev) => ({
@@ -51,178 +75,281 @@ export function SiteHeader() {
           className="flex min-w-0 items-center gap-3.5 text-foreground"
         >
           <OmneVuLogo size={34} />
+
           <span className="hidden border-l border-border pl-3.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:block">
             BRSR
           </span>
         </Link>
 
-        <div className="ml-auto flex min-w-0 items-center gap-2">
-          <nav
-            aria-label="Primary"
-            className="hidden shrink-0 items-center gap-1 lg:flex"
-          >
-            <Link
-              to="/brsr"
-              search={(prev) => ({
-                reportId: prev.reportId,
-              })}
-              activeOptions={{ exact: true }}
-              activeProps={{ className: navActive }}
-              inactiveProps={{ className: "text-muted-foreground" }}
-              className={navBase}
-            >
-              Overview
-            </Link>
+        <div className="ml-auto flex min-w-0 items-center gap-1">
+          {/* Full report navigation - only when a report is open */}
+          {isReportOpen ? (
+            <>
+              <nav
+                aria-label="Primary"
+                className="hidden shrink-0 items-center gap-1 lg:flex"
+              >
+                <Link
+                  to="/brsr"
+                  search={(prev) => ({
+                    reportId: prev.reportId,
+                  })}
+                  activeOptions={{ exact: true }}
+                  activeProps={{ className: navActive }}
+                  inactiveProps={{ className: "text-muted-foreground" }}
+                  className={navBase}
+                >
+                  Overview
+                </Link>
 
-            <Link
-              to="/brsr/assurance"
-              activeProps={{ className: navActive }}
-              inactiveProps={{ className: "text-muted-foreground" }}
-              className={navBase}
-            >
-              Assurance
-            </Link>
+                <Link
+                  to="/brsr/assurance"
+                  activeProps={{ className: navActive }}
+                  inactiveProps={{ className: "text-muted-foreground" }}
+                  className={navBase}
+                >
+                  Assurance
+                </Link>
 
-            <Link
-              to="/brsr/general-disclosures"
-              activeProps={{ className: navActive }}
-              inactiveProps={{ className: "text-muted-foreground" }}
-              className={navBase}
-            >
-              Section A
-            </Link>
+                <Link
+                  to="/brsr/general-disclosures"
+                  activeProps={{ className: navActive }}
+                  inactiveProps={{ className: "text-muted-foreground" }}
+                  className={navBase}
+                >
+                  Section A
+                </Link>
 
-            <Link
-              to="/brsr/management-process"
-              activeProps={{ className: navActive }}
-              inactiveProps={{ className: "text-muted-foreground" }}
-              className={navBase}
-            >
-              Section B
-            </Link>
-            <div
-              className="relative"
-              onMouseEnter={() => setPrinciplesOpen(true)}
-              onMouseLeave={() => setPrinciplesOpen(false)}
-            >
+                <Link
+                  to="/brsr/management-process"
+                  activeProps={{ className: navActive }}
+                  inactiveProps={{ className: "text-muted-foreground" }}
+                  className={navBase}
+                >
+                  Section B
+                </Link>
+
+                <div
+                  className="relative"
+                  onMouseEnter={() => setPrinciplesOpen(true)}
+                  onMouseLeave={() => setPrinciplesOpen(false)}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={principlesOpen}
+                    onClick={() =>
+                      setPrinciplesOpen((value) => !value)
+                    }
+                    className={`${navBase} ${
+                      pathname.startsWith("/brsr/principle")
+                        ? navActive
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    Section C: Principles
+                  </button>
+
+                  {principlesOpen ? (
+                    <div className="absolute right-0 top-full w-[36rem] pt-3">
+                      <div className="grid grid-cols-2 gap-1 rounded-xl border border-border-strong bg-surface p-2 shadow-2xl">
+                        {PRINCIPLES.map((p) => (
+                          <Link
+                            key={p.number}
+                            to="/brsr/principle/$id"
+                            params={{ id: String(p.number) }}
+                            className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 rounded-lg p-2.5 transition-colors hover:bg-surface-elevated"
+                          >
+                            <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border border-border bg-surface-elevated text-[0.72rem] font-semibold text-muted-foreground">
+                              {p.number}
+                            </span>
+
+                            <span className="min-w-0">
+                              <span className="block truncate text-sm font-medium text-foreground">
+                                {p.title}
+                              </span>
+
+                              <span className="block truncate text-xs text-muted-foreground">
+                                {p.shortSummary}
+                              </span>
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+
+                      <Link
+                        to="/brsr/executive-summary"
+                        className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
+                      >
+                        Summary
+                      </Link>
+                    </div>
+                  ) : null}
+                </div>
+
+                <Link
+                  to="/brsr/executive-summary"
+                  activeOptions={{ exact: true }}
+                  activeProps={{ className: navActive }}
+                  inactiveProps={{ className: "text-muted-foreground" }}
+                  className={navBase}
+                >
+                  Summary
+                </Link>
+              </nav>
+
+              {/* Search */}
+              <div className="shrink-0">
+                <SearchDialog />
+              </div>
+
+              {/* Saved */}
+              <Link
+                to="/brsr/bookmarks"
+                aria-label={`Saved disclosures (${bookmarks.length})`}
+                className="relative hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
+              >
+                <Bookmark
+                  aria-hidden="true"
+                  className="size-4"
+                />
+
+                Saved
+
+                {bookmarks.length > 0 ? (
+                  <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[0.7rem] font-semibold tabular-nums text-primary-foreground">
+                    {bookmarks.length}
+                  </span>
+                ) : null}
+              </Link>
+
+              {/* Theme */}
+              <div className="shrink-0">
+                <ThemeToggle />
+              </div>
+
+              {/* Download */}
+              <div className="shrink-0">
+                <Link
+                  to="/brsr/downloads"
+                  search={{ reportId: undefined }}
+                  aria-label="Downloads and data exports"
+                  className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
+                >
+                  <Download
+                    aria-hidden="true"
+                    className="size-4"
+                  />
+                  Download
+                </Link>
+              </div>
+
+              {/* Print */}
               <button
                 type="button"
-                aria-expanded={principlesOpen}
-                onClick={() => setPrinciplesOpen((v) => !v)}
-                className={`${navBase} ${pathname.startsWith("/brsr/principle") ? navActive : "text-muted-foreground"
-                  }`}
+                onClick={() =>
+                  typeof window !== "undefined" &&
+                  window.print()
+                }
+                aria-label="Print this report page"
+                className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
               >
-                Section C: Principles
+                <Printer
+                  aria-hidden="true"
+                  className="size-4"
+                />
+                Print
               </button>
-              {principlesOpen ? (
-                <div className="absolute right-0 top-full w-[36rem] pt-3">
-                  <div className="grid grid-cols-2 gap-1 rounded-xl border border-border-strong bg-surface p-2 shadow-2xl">
-                    {PRINCIPLES.map((p) => (
+
+              {/* Mobile menu button */}
+              <button
+                type="button"
+                onClick={() =>
+                  setMobileOpen((value) => !value)
+                }
+                aria-expanded={mobileOpen}
+                aria-label={
+                  mobileOpen ? "Close menu" : "Open menu"
+                }
+                className="grid size-11 place-items-center rounded-lg border border-border text-foreground lg:hidden"
+              >
+                {mobileOpen ? (
+                  <X
+                    aria-hidden="true"
+                    className="size-5"
+                  />
+                ) : (
+                  <Menu
+                    aria-hidden="true"
+                    className="size-5"
+                  />
+                )}
+              </button>
+            </>
+          ) : null}
+
+          {/* User icon - always visible when logged in */}
+          {user ? (
+            <div className="relative hidden md:block">
+              <button
+                type="button"
+                onClick={() =>
+                  setUserMenuOpen((value) => !value)
+                }
+                aria-label="User menu"
+                aria-expanded={userMenuOpen}
+                className="grid size-9 place-items-center rounded-full border border-slate-400 bg-slate-800 text-sm font-semibold text-white transition-colors hover:border-white"
+              >
+                {user.email?.charAt(0).toUpperCase() || "U"}
+              </button>
+
+              {userMenuOpen ? (
+                <div className="absolute right-0 top-full z-50 pt-2">
+                  <div className="w-48 rounded-lg border border-border bg-surface p-2 shadow-xl">
+                    {isAppAdmin ? (
                       <Link
-                        key={p.number}
-                        to="/brsr/principle/$id"
-                        params={{ id: String(p.number) }}
-                        className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 rounded-lg p-2.5 transition-colors hover:bg-surface-elevated"
+                        to="/brsr/administration"
+                        onClick={() =>
+                          setUserMenuOpen(false)
+                        }
+                        className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-foreground hover:bg-surface-elevated"
                       >
-                        <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border border-border bg-surface-elevated text-[0.72rem] font-semibold text-muted-foreground">
-                          {p.number}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-foreground">{p.title}</span>
-                          <span className="block truncate text-xs text-muted-foreground">{p.shortSummary}</span>
-                        </span>
+                        <Users
+                          aria-hidden="true"
+                          className="size-4"
+                        />
+                        User Management
                       </Link>
-                    ))}
+                    ) : null}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        void logout();
+                      }}
+                      className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm text-foreground hover:bg-surface-elevated"
+                    >
+                      <LogOut
+                        aria-hidden="true"
+                        className="size-4"
+                      />
+                      Logout
+                    </button>
                   </div>
-                  <Link
-                    to="/brsr/executive-summary"
-                    className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
-                  >
-                    Summary
-                  </Link>
                 </div>
               ) : null}
             </div>
-            {/* Summary — after Section C */}
-            <Link
-              to="/brsr/executive-summary"
-              activeOptions={{ exact: true }}
-              activeProps={{ className: navActive }}
-              inactiveProps={{ className: "text-muted-foreground" }}
-              className={navBase}
-            >
-              Summary
-            </Link>
-          </nav>
-
-          <div className="shrink-0">
-            <SearchDialog />
-          </div>
-
-          <Link
-            to="/brsr/bookmarks"
-            aria-label={`Saved disclosures (${bookmarks.length})`}
-            className="relative hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
-          >
-            <Bookmark aria-hidden="true" className="size-4" />
-            Saved
-            {bookmarks.length > 0 ? (
-              <span className="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[0.7rem] font-semibold tabular-nums text-primary-foreground">
-                {bookmarks.length}
-              </span>
-            ) : null}
-          </Link>
-
-          <div className="shrink-0">
-            <ThemeToggle />
-          </div>
-
-          <div className="shrink-0">
-            <Link
-              to="/brsr/downloads"
-              search={{ reportId: undefined }}
-              aria-label="Downloads and data exports"
-              className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
-            >
-              <Download aria-hidden="true" className="size-4" />
-              Download
-            </Link>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => typeof window !== "undefined" && window.print()}
-            aria-label="Print this report page"
-            className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
-          >
-            <Printer aria-hidden="true" className="size-4" />
-            Print
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void logout()}
-            aria-label="Logout"
-            className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
-          >
-            <LogOut aria-hidden="true" className="size-4" />
-            Logout
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            className="grid size-11 place-items-center rounded-lg border border-border text-foreground lg:hidden"
-          >
-            {mobileOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
-          </button>
+          ) : null}
         </div>
       </div>
 
-      {mobileOpen ? (
-        <nav aria-label="Mobile" data-site-nav className="border-t border-border bg-surface px-4 py-3 lg:hidden">
+      {/* Mobile report navigation */}
+      {isReportOpen && mobileOpen ? (
+        <nav
+          aria-label="Mobile"
+          data-site-nav
+          className="border-t border-border bg-surface px-4 py-3 lg:hidden"
+        >
           <div className="grid gap-1">
             <Link
               to="/brsr"
@@ -233,6 +360,7 @@ export function SiteHeader() {
             >
               Overview
             </Link>
+
             <Link
               to="/brsr/assurance"
               className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
@@ -253,18 +381,38 @@ export function SiteHeader() {
             >
               Section B
             </Link>
-            <Link to="/brsr/downloads" className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated">
+
+            <Link
+              to="/brsr/downloads"
+              className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
+            >
               Downloads
             </Link>
-            <Link to="/brsr/methodology" className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated">
+
+            <Link
+              to="/brsr/methodology"
+              className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
+            >
               Methodology
             </Link>
-            <Link to="/brsr/glossary" className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated">
+
+            <Link
+              to="/brsr/glossary"
+              className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
+            >
               Glossary
             </Link>
-            <Link to="/brsr/bookmarks" className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated">
-              Saved disclosures{bookmarks.length ? ` (${bookmarks.length})` : ""}
+
+            <Link
+              to="/brsr/bookmarks"
+              className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
+            >
+              Saved disclosures
+              {bookmarks.length
+                ? ` (${bookmarks.length})`
+                : ""}
             </Link>
+
             <button
               type="button"
               onClick={() => {
@@ -273,13 +421,18 @@ export function SiteHeader() {
               }}
               className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
             >
-              <LogOut aria-hidden="true" className="size-4" />
+              <LogOut
+                aria-hidden="true"
+                className="size-4"
+              />
               Logout
             </button>
           </div>
+
           <p className="mt-3 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Section C: Principles
           </p>
+
           <div className="mt-1 grid gap-1">
             {PRINCIPLES.map((p) => (
               <Link
@@ -291,7 +444,10 @@ export function SiteHeader() {
                 <span className="grid size-6 shrink-0 place-items-center rounded-md border border-border text-[0.72rem] font-semibold text-muted-foreground">
                   {p.number}
                 </span>
-                <span className="truncate text-sm text-foreground">{p.title}</span>
+
+                <span className="truncate text-sm text-foreground">
+                  {p.title}
+                </span>
               </Link>
             ))}
           </div>
