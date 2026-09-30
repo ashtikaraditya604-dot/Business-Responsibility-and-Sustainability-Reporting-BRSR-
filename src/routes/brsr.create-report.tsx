@@ -13,7 +13,6 @@ import {
 
 import { useBRSRData } from "@/context/BRSRDataContext";
 
-import { MoreVertical, Users } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 
 import {
@@ -37,9 +36,8 @@ function CreateReportPage() {
   } = useBRSRData();
 
   const {
-    isAppAdmin,
-    tenantId: authTenantId,
-  } = useAuth();
+  tenantId: authTenantId,
+} = useAuth();
 
   const activeTenantId =
     authTenantId ||
@@ -207,25 +205,7 @@ function CreateReportPage() {
 
         {/* Header */}
         <div className="relative text-center">
-          {isAppAdmin && (
-            <div className="absolute right-0 top-0">
-              <details className="relative">
-                <summary className="flex cursor-pointer list-none items-center justify-center rounded-lg border border-[#ECE9F4] bg-white p-2.5 text-[#6B6480] shadow-sm hover:bg-[#FAF9FE]">
-                  <MoreVertical className="h-5 w-5" />
-                </summary>
-
-                <div className="absolute right-0 z-50 mt-2 w-52 rounded-xl border border-[#ECE9F4] bg-white p-2 shadow-lg">
-                  <Link
-                    to="/brsr/administration"
-                    className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-[#1A0F2E] hover:bg-[#FAF9FE]"
-                  >
-                    <Users className="h-4 w-4 text-[#7C3AED]" />
-                    User Management
-                  </Link>
-                </div>
-              </details>
-            </div>
-          )}
+          
 
           <div
             className="mx-auto inline-flex items-center gap-2 rounded-full px-4 py-2"
