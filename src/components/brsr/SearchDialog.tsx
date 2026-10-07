@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import {
   CommandDialog,
@@ -15,6 +15,18 @@ export function SearchDialog() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
+
+  const search = useRouterState({
+    select: (s) => s.location.search,
+  });
+
+  const reportId =
+    typeof search === "object" &&
+      search !== null &&
+      "reportId" in search
+      ? String(search.reportId || "")
+      : "";
+
   const index = useMemo(() => buildSearchIndex(), []);
   const results = useMemo(() => searchEntries(index, query), [index, query]);
 
@@ -32,7 +44,24 @@ export function SearchDialog() {
   const go = (entry: SearchEntry) => {
     setOpen(false);
     setQuery("");
-    const options = entry.hash ? { to: entry.route, hash: entry.hash } : { to: entry.route };
+
+    const options = entry.hash
+      ? {
+        to: entry.route,
+        hash: entry.hash,
+        search: (prev: Record<string, unknown>) => ({
+          ...prev,
+          ...(reportId ? { reportId } : {}),
+        }),
+      }
+      : {
+        to: entry.route,
+        search: (prev: Record<string, unknown>) => ({
+          ...prev,
+          ...(reportId ? { reportId } : {}),
+        }),
+      };
+
     void navigate(options as Parameters<typeof navigate>[0]);
   };
 

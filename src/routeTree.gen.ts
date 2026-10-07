@@ -27,6 +27,7 @@ import { Route as BrsrMethodologyRouteImport } from './routes/brsr.methodology'
 import { Route as BrsrPreLoginRouteImport } from './routes/brsr.pre-login'
 import { Route as BrsrReportsRouteImport } from './routes/brsr.reports'
 import { Route as BrsrTenantManagementRouteImport } from './routes/brsr.tenant-management'
+import { Route as BrsrTenantPurgeRouteImport } from './routes/brsr.tenant-purge'
 import { Route as BrsrPrincipleIdRouteImport } from './routes/brsr.principle.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -119,6 +120,11 @@ const BrsrTenantManagementRoute = BrsrTenantManagementRouteImport.update({
   path: '/brsr/tenant-management',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrsrTenantPurgeRoute = BrsrTenantPurgeRouteImport.update({
+  id: '/brsr/tenant-purge',
+  path: '/brsr/tenant-purge',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BrsrPrincipleIdRoute = BrsrPrincipleIdRouteImport.update({
   id: '/brsr/principle/$id',
   path: '/brsr/principle/$id',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/brsr/pre-login': typeof BrsrPreLoginRoute
   '/brsr/reports': typeof BrsrReportsRoute
   '/brsr/tenant-management': typeof BrsrTenantManagementRoute
+  '/brsr/tenant-purge': typeof BrsrTenantPurgeRoute
   '/brsr/': typeof BrsrIndexRoute
   '/brsr/principle/$id': typeof BrsrPrincipleIdRoute
 }
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/brsr/pre-login': typeof BrsrPreLoginRoute
   '/brsr/reports': typeof BrsrReportsRoute
   '/brsr/tenant-management': typeof BrsrTenantManagementRoute
+  '/brsr/tenant-purge': typeof BrsrTenantPurgeRoute
   '/brsr': typeof BrsrIndexRoute
   '/brsr/principle/$id': typeof BrsrPrincipleIdRoute
 }
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/brsr/pre-login': typeof BrsrPreLoginRoute
   '/brsr/reports': typeof BrsrReportsRoute
   '/brsr/tenant-management': typeof BrsrTenantManagementRoute
+  '/brsr/tenant-purge': typeof BrsrTenantPurgeRoute
   '/brsr/': typeof BrsrIndexRoute
   '/brsr/principle/$id': typeof BrsrPrincipleIdRoute
 }
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/brsr/pre-login'
     | '/brsr/reports'
     | '/brsr/tenant-management'
+    | '/brsr/tenant-purge'
     | '/brsr/'
     | '/brsr/principle/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/brsr/pre-login'
     | '/brsr/reports'
     | '/brsr/tenant-management'
+    | '/brsr/tenant-purge'
     | '/brsr'
     | '/brsr/principle/$id'
   id:
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/brsr/pre-login'
     | '/brsr/reports'
     | '/brsr/tenant-management'
+    | '/brsr/tenant-purge'
     | '/brsr/'
     | '/brsr/principle/$id'
   fileRoutesById: FileRoutesById
@@ -273,6 +285,7 @@ export interface RootRouteChildren {
   BrsrPreLoginRoute: typeof BrsrPreLoginRoute
   BrsrReportsRoute: typeof BrsrReportsRoute
   BrsrTenantManagementRoute: typeof BrsrTenantManagementRoute
+  BrsrTenantPurgeRoute: typeof BrsrTenantPurgeRoute
   BrsrIndexRoute: typeof BrsrIndexRoute
   BrsrPrincipleIdRoute: typeof BrsrPrincipleIdRoute
 }
@@ -405,6 +418,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrsrTenantManagementRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/brsr/tenant-purge': {
+      id: '/brsr/tenant-purge'
+      path: '/brsr/tenant-purge'
+      fullPath: '/brsr/tenant-purge'
+      preLoaderRoute: typeof BrsrTenantPurgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/brsr/principle/$id': {
       id: '/brsr/principle/$id'
       path: '/brsr/principle/$id'
@@ -433,6 +453,7 @@ const rootRouteChildren: RootRouteChildren = {
   BrsrPreLoginRoute: BrsrPreLoginRoute,
   BrsrReportsRoute: BrsrReportsRoute,
   BrsrTenantManagementRoute: BrsrTenantManagementRoute,
+  BrsrTenantPurgeRoute: BrsrTenantPurgeRoute,
   BrsrIndexRoute: BrsrIndexRoute,
   BrsrPrincipleIdRoute: BrsrPrincipleIdRoute,
 }

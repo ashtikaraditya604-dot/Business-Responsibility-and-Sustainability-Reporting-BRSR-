@@ -15,13 +15,13 @@ import { report } from "@/data/report";
 
 export const Route = createFileRoute("/brsr/")({
   validateSearch: (
-  search: Record<string, unknown>,
-) => ({
-  reportId:
-    typeof search["reportId"] === "string"
-      ? search["reportId"]
-      : undefined,
-}),
+    search: Record<string, unknown>,
+  ) => ({
+    reportId:
+      typeof search["reportId"] === "string"
+        ? search["reportId"]
+        : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "OmneVu BRSR Report — Business Responsibility and Sustainability" },
@@ -54,94 +54,94 @@ function ReportHome() {
   const { user, loading, isSuperAdmin } = useAuth();
 
   const {
-  tenantId,
-  loadingReport,
-  identity,
-  identityReady,
-  loadExistingReport,
-} = useBRSRData();
+    tenantId,
+    loadingReport,
+    identity,
+    identityReady,
+    loadExistingReport,
+  } = useBRSRData();
 
-const { reportId: searchReportId } = Route.useSearch();
+  const { reportId: searchReportId } = Route.useSearch();
 
-const reportId = searchReportId ?? identity?.reportId;
-
-useEffect(() => {
-  if (loading) return;
-  if (!user) return;
-  if (!identityReady) return;
-
-  const activeTenantId =
-    tenantId ||
-    sessionStorage.getItem(
-      "activeTenantLoginId",
-    );
-
-  if (!activeTenantId) return;
-
-  if (!searchReportId) return;
-
-  if (identity?.reportId === searchReportId) {
-    return;
-  }
-
-  void loadExistingReport(searchReportId);
-}, [
-  loading,
-  user,
-  identityReady,
-  tenantId,
-  searchReportId,
-  identity?.reportId,
-  loadExistingReport,
-]);
+  const reportId = searchReportId ?? identity?.reportId;
 
   useEffect(() => {
-  if (loading) return;
+    if (loading) return;
+    if (!user) return;
+    if (!identityReady) return;
 
- if (!user) {
-  navigate({
-    to: "/brsr/pre-login",
-  });
-  return;
-}
+    const activeTenantId =
+      tenantId ||
+      sessionStorage.getItem(
+        "activeTenantLoginId",
+      );
 
-  if (!identityReady) {
-    return;
-  }
+    if (!activeTenantId) return;
 
-  const activeTenantId =
-    tenantId ||
-    sessionStorage.getItem(
-      "activeTenantLoginId",
-    );
+    if (!searchReportId) return;
 
-  if (
-    isSuperAdmin &&
-    !activeTenantId
-  ) {
-    navigate({
-      to: "/brsr/tenant-management",
-    });
-    return;
-  }
+    if (identity?.reportId === searchReportId) {
+      return;
+    }
 
-  if (!activeTenantId) return;
+    void loadExistingReport(searchReportId);
+  }, [
+    loading,
+    user,
+    identityReady,
+    tenantId,
+    searchReportId,
+    identity?.reportId,
+    loadExistingReport,
+  ]);
 
-  if (!reportId) {
-    navigate({
-      to: "/brsr/create-report",
-    });
-    return;
-  }
-}, [
-  loading,
-  user,
-  isSuperAdmin,
-  reportId,
-  tenantId,
-  identityReady,
-  navigate,
-]);
+  useEffect(() => {
+    if (loading) return;
+
+    if (!user) {
+      navigate({
+        to: "/brsr/pre-login",
+      });
+      return;
+    }
+
+    if (!identityReady) {
+      return;
+    }
+
+    const activeTenantId =
+      tenantId ||
+      sessionStorage.getItem(
+        "activeTenantLoginId",
+      );
+
+    if (
+      isSuperAdmin &&
+      !activeTenantId
+    ) {
+      navigate({
+        to: "/brsr/tenant-management",
+      });
+      return;
+    }
+
+    if (!activeTenantId) return;
+
+    if (!reportId) {
+      navigate({
+        to: "/brsr/create-report",
+      });
+      return;
+    }
+  }, [
+    loading,
+    user,
+    isSuperAdmin,
+    reportId,
+    tenantId,
+    identityReady,
+    navigate,
+  ]);
 
   if (loading) {
     return (
@@ -164,14 +164,14 @@ useEffect(() => {
   }
 
   if (loadingReport) {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-white">
-      <p className="text-muted-foreground">
-        Loading report...
-      </p>
-    </div>
-  );
-}
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white">
+        <p className="text-muted-foreground">
+          Loading report...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="page-enter">

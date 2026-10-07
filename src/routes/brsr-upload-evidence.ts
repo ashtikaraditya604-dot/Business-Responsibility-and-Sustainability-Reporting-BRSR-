@@ -1,24 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { v2 as cloudinary } from "cloudinary";
-
-const cloudName = process.env["CLOUDINARY_CLOUD_NAME"];
-const apiKey = process.env["CLOUDINARY_API_KEY"];
-const apiSecret = process.env["CLOUDINARY_API_SECRET"];
-
-if (!cloudName || !apiKey || !apiSecret) {
-  throw new Error("Cloudinary environment variables are missing.");
-}
-
-cloudinary.config({
-  cloud_name: cloudName,
-  api_key: apiKey,
-  api_secret: apiSecret,
-});
 
 export const Route = createFileRoute("/brsr-upload-evidence")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const {
+          uploadEvidenceToCloudinary,
+        } = await import(
+          "@/lib/cloudinary.server"
+        );
         try {
           const formData = await request.formData();
 
@@ -53,33 +43,18 @@ export const Route = createFileRoute("/brsr-upload-evidence")({
           const folder =
             `OmneVu-BRSR/${tenantId}/${reportId}/evidence/${disclosureId}`;
 
-          const arrayBuffer = await file.arrayBuffer();
-          const buffer = Buffer.from(arrayBuffer);
+          const arrayBuffer =
+            await file.arrayBuffer();
 
-          const result = await new Promise<any>(
-            (resolve, reject) => {
-              const uploadStream =
-                cloudinary.uploader.upload_stream(
-                  {
-                    folder,
-                    resource_type: "image",
-                    public_id: safeFileName,
-                    use_filename: false,
-                    unique_filename: false,
-                  },
-                  (error, result) => {
-                    if (error) {
-                      reject(error);
-                      return;
-                    }
+          const buffer =
+            Buffer.from(arrayBuffer);
 
-                    resolve(result);
-                  },
-                );
-
-              uploadStream.end(buffer);
-            },
-          );
+          const result =
+            await uploadEvidenceToCloudinary(
+              buffer,
+              folder,
+              safeFileName,
+            );
 
           return Response.json({
             success: true,

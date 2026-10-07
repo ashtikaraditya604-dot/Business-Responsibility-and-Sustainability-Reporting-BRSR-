@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 
 import {
   Bookmark,
@@ -31,6 +31,7 @@ const navBase =
 const navActive = "bg-surface-subtle text-foreground";
 
 export function SiteHeader() {
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [principlesOpen, setPrinciplesOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -45,15 +46,17 @@ export function SiteHeader() {
 
   const reportId =
     typeof search === "object" &&
-    search !== null &&
-    "reportId" in search
+      search !== null &&
+      "reportId" in search
       ? String(search.reportId || "")
       : "";
 
   const isReportOpen = Boolean(reportId);
 
   const { items: bookmarks } = useBookmarks();
-  const { user, logout, isAppAdmin } = useAuth();
+  const { user, logout, isAppAdmin, isSuperAdmin } = useAuth();
+  const [superAdminSidebarOpen, setSuperAdminSidebarOpen] =
+    useState(false);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -65,7 +68,107 @@ export function SiteHeader() {
       data-site-header
       className="band-dark no-print sticky top-0 z-50 border-b border-border shadow-[0_1px_0_rgba(255,255,255,0.04)]"
     >
+      {isSuperAdmin ? (
+        <>
+          {superAdminSidebarOpen ? (
+            <div
+              className="fixed inset-0 z-40 bg-black/30"
+              onClick={() => setSuperAdminSidebarOpen(false)}
+              aria-hidden="true"
+            />
+          ) : null}
+
+          <aside
+            className={`fixed left-0 top-0 z-50 flex h-screen w-72 flex-col border-r border-border bg-surface shadow-2xl transition-transform duration-200 ${superAdminSidebarOpen
+              ? "translate-x-0"
+              : "-translate-x-full"
+              }`}
+          >
+            <div className="flex h-[73px] items-center border-b border-border px-5">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.12em] text-primary">
+                  BRSR Platform
+                </p>
+
+                <h2 className="mt-1 text-lg font-bold text-foreground">
+                  SuperAdmin
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  setSuperAdminSidebarOpen(false)
+                }
+                aria-label="Close SuperAdmin navigation"
+                className="ml-auto grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-elevated hover:text-foreground"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+
+            <nav className="flex-1 p-4">
+              <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                Administration
+              </p>
+
+              <Link
+                to="/brsr/tenant-management"
+                onClick={() =>
+                  setSuperAdminSidebarOpen(false)
+                }
+                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${pathname === "/brsr/tenant-management"
+                  ? "bg-primary/10 text-primary"
+                  : "text-foreground hover:bg-surface-elevated"
+                  }`}
+              >
+                <Users className="size-5" />
+                <span>Tenant Management</span>
+              </Link>
+
+              <Link
+                to="/brsr/tenant-purge"
+                onClick={() =>
+                  setSuperAdminSidebarOpen(false)
+                }
+                className={`mt-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${pathname === "/brsr/tenant-purge"
+                  ? "bg-primary/10 text-primary"
+                  : "text-foreground hover:bg-surface-elevated"
+                  }`}
+              >
+                <span className="grid size-5 place-items-center text-base">
+                  🗑
+                </span>
+
+                <span>Tenant Purge</span>
+              </Link>
+            </nav>
+          </aside>
+        </>
+      ) : null}
       <div className="mx-auto flex max-w-[90rem] items-center gap-5 px-4 py-3.5 pr-10 sm:px-6 lg:px-8">
+        {/* SuperAdmin sidebar toggle */}
+        {isSuperAdmin ? (
+          <button
+            type="button"
+            onClick={() =>
+              setSuperAdminSidebarOpen((value) => !value)
+            }
+            aria-label={
+              superAdminSidebarOpen
+                ? "Close SuperAdmin navigation"
+                : "Open SuperAdmin navigation"
+            }
+            className="grid size-10 shrink-0 place-items-center rounded-lg text-foreground transition-colors hover:bg-surface-elevated"
+          >
+            {superAdminSidebarOpen ? (
+              <X className="size-5" />
+            ) : (
+              <Menu className="size-5" />
+            )}
+          </button>
+        ) : null}
+
         {/* Logo + BRSR - always visible */}
         <Link
           to="/brsr"
@@ -104,6 +207,9 @@ export function SiteHeader() {
 
                 <Link
                   to="/brsr/assurance"
+                  search={(prev) => ({
+                    reportId: prev.reportId,
+                  })}
                   activeProps={{ className: navActive }}
                   inactiveProps={{ className: "text-muted-foreground" }}
                   className={navBase}
@@ -113,6 +219,9 @@ export function SiteHeader() {
 
                 <Link
                   to="/brsr/general-disclosures"
+                  search={(prev) => ({
+                    reportId: prev.reportId,
+                  })}
                   activeProps={{ className: navActive }}
                   inactiveProps={{ className: "text-muted-foreground" }}
                   className={navBase}
@@ -122,6 +231,9 @@ export function SiteHeader() {
 
                 <Link
                   to="/brsr/management-process"
+                  search={(prev) => ({
+                    reportId: prev.reportId,
+                  })}
                   activeProps={{ className: navActive }}
                   inactiveProps={{ className: "text-muted-foreground" }}
                   className={navBase}
@@ -140,11 +252,10 @@ export function SiteHeader() {
                     onClick={() =>
                       setPrinciplesOpen((value) => !value)
                     }
-                    className={`${navBase} ${
-                      pathname.startsWith("/brsr/principle")
-                        ? navActive
-                        : "text-muted-foreground"
-                    }`}
+                    className={`${navBase} ${pathname.startsWith("/brsr/principle")
+                      ? navActive
+                      : "text-muted-foreground"
+                      }`}
                   >
                     Section C: Principles
                   </button>
@@ -157,6 +268,9 @@ export function SiteHeader() {
                             key={p.number}
                             to="/brsr/principle/$id"
                             params={{ id: String(p.number) }}
+                            search={(prev) => ({
+                              reportId: prev.reportId,
+                            })}
                             className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 rounded-lg p-2.5 transition-colors hover:bg-surface-elevated"
                           >
                             <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border border-border bg-surface-elevated text-[0.72rem] font-semibold text-muted-foreground">
@@ -178,6 +292,9 @@ export function SiteHeader() {
 
                       <Link
                         to="/brsr/executive-summary"
+                        search={(prev) => ({
+                          reportId: prev.reportId,
+                        })}
                         className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
                       >
                         Summary
@@ -188,6 +305,9 @@ export function SiteHeader() {
 
                 <Link
                   to="/brsr/executive-summary"
+                  search={(prev) => ({
+                    reportId: prev.reportId,
+                  })}
                   activeOptions={{ exact: true }}
                   activeProps={{ className: navActive }}
                   inactiveProps={{ className: "text-muted-foreground" }}
@@ -205,6 +325,9 @@ export function SiteHeader() {
               {/* Saved */}
               <Link
                 to="/brsr/bookmarks"
+                search={(prev) => ({
+                  reportId: prev.reportId,
+                })}
                 aria-label={`Saved disclosures (${bookmarks.length})`}
                 className="relative hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
               >
@@ -231,7 +354,9 @@ export function SiteHeader() {
               <div className="shrink-0">
                 <Link
                   to="/brsr/downloads"
-                  search={{ reportId: undefined }}
+                  search={(prev) => ({
+                    reportId: prev.reportId,
+                  })}
                   aria-label="Downloads and data exports"
                   className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
                 >
@@ -246,11 +371,19 @@ export function SiteHeader() {
               {/* Print */}
               <button
                 type="button"
-                onClick={() =>
-                  typeof window !== "undefined" &&
-                  window.print()
-                }
-                aria-label="Print this report page"
+                onClick={async () => {
+                  await navigate({
+                    to: "/brsr/executive-summary",
+                    search: {
+                      reportId: reportId || undefined,
+                    },
+                  });
+
+                  setTimeout(() => {
+                    window.print();
+                  }, 300);
+                }}
+                aria-label="Print complete BRSR report"
                 className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
               >
                 <Printer
@@ -363,6 +496,9 @@ export function SiteHeader() {
 
             <Link
               to="/brsr/assurance"
+              search={(prev) => ({
+                reportId: prev.reportId,
+              })}
               className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
             >
               Assurance
@@ -370,6 +506,9 @@ export function SiteHeader() {
 
             <Link
               to="/brsr/general-disclosures"
+              search={(prev) => ({
+                reportId: prev.reportId,
+              })}
               className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
             >
               Section A
@@ -377,6 +516,9 @@ export function SiteHeader() {
 
             <Link
               to="/brsr/management-process"
+              search={(prev) => ({
+                reportId: prev.reportId,
+              })}
               className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
             >
               Section B
@@ -384,6 +526,9 @@ export function SiteHeader() {
 
             <Link
               to="/brsr/downloads"
+              search={(prev) => ({
+                reportId: prev.reportId,
+              })}
               className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
             >
               Downloads
@@ -391,6 +536,9 @@ export function SiteHeader() {
 
             <Link
               to="/brsr/methodology"
+              search={(prev) => ({
+                reportId: prev.reportId,
+              })}
               className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
             >
               Methodology
@@ -398,6 +546,9 @@ export function SiteHeader() {
 
             <Link
               to="/brsr/glossary"
+              search={(prev) => ({
+                reportId: prev.reportId,
+              })}
               className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
             >
               Glossary
@@ -405,6 +556,9 @@ export function SiteHeader() {
 
             <Link
               to="/brsr/bookmarks"
+              search={(prev) => ({
+                reportId: prev.reportId,
+              })}
               className="rounded-lg px-3 py-3 text-[0.95rem] font-medium text-foreground hover:bg-surface-elevated"
             >
               Saved disclosures
@@ -439,6 +593,9 @@ export function SiteHeader() {
                 key={p.number}
                 to="/brsr/principle/$id"
                 params={{ id: String(p.number) }}
+                search={(prev) => ({
+                  reportId: prev.reportId,
+                })}
                 className="grid min-h-11 grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-surface-elevated"
               >
                 <span className="grid size-6 shrink-0 place-items-center rounded-md border border-border text-[0.72rem] font-semibold text-muted-foreground">
