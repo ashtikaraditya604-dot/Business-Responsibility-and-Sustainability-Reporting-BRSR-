@@ -491,10 +491,10 @@ export function DataTable({
   readOnly?: boolean;
 }) {
   const {
-  data,
-  setTableResponse,
-  setTableRows,
-} = useBRSRData();
+    data,
+    setTableResponse,
+    setTableRows,
+  } = useBRSRData();
 
   const [editedRows, setEditedRows] =
     useState<
@@ -510,15 +510,15 @@ export function DataTable({
    */
 
   const persistedRows =
-  disclosureId
-    ? data.tableRows[disclosureId] ?? []
-    : [];
+    disclosureId
+      ? data.tableRows[disclosureId] ?? []
+      : [];
 
-const displayRows =
-  table.rows.length === 0 && isAddableTable(table)
-    ? persistedRows.length > 0
-      ? persistedRows
-      : [
+  const displayRows =
+    table.rows.length === 0 && isAddableTable(table)
+      ? persistedRows.length > 0
+        ? persistedRows
+        : [
           {
             ...createEmptyRow(
               table,
@@ -531,7 +531,7 @@ const displayRows =
             __rowId: "initial-row",
           },
         ]
-    : [
+      : [
         ...table.rows,
         ...persistedRows,
       ];
@@ -545,30 +545,30 @@ const displayRows =
   };
 
   const addRow = () => {
-  if (!disclosureId) {
-    return;
-  }
+    if (!disclosureId) {
+      return;
+    }
 
-  const newRow = {
-    ...createEmptyRow(
-      table,
-      table.columns.some(
-        (column) => column.key === "sno",
-      )
-        ? displayRows.length + 1
-        : undefined,
-    ),
-    __rowId: createRowId(),
+    const newRow = {
+      ...createEmptyRow(
+        table,
+        table.columns.some(
+          (column) => column.key === "sno",
+        )
+          ? displayRows.length + 1
+          : undefined,
+      ),
+      __rowId: createRowId(),
+    };
+
+    setTableRows(
+      disclosureId,
+      [
+        ...persistedRows,
+        newRow,
+      ],
+    );
   };
-
-  setTableRows(
-    disclosureId,
-    [
-      ...persistedRows,
-      newRow,
-    ],
-  );
-};
 
 
   return (
@@ -579,33 +579,33 @@ const displayRows =
           ===================================================== */}
 
       {!readOnly && (
-  <div className="flex justify-end gap-2">
-    {isAddableTable(table) && (
-      <Button
-        type="button"
-        variant="outline"
-        onClick={addRow}
-      >
-        <Plus aria-hidden="true" className="size-4" />
-        Add
-      </Button>
-    )}
+        <div className="flex justify-end gap-2">
+          {isAddableTable(table) && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={addRow}
+            >
+              <Plus aria-hidden="true" className="size-4" />
+              Add
+            </Button>
+          )}
 
-    <Button
-      type="button"
-      variant="outline"
-      onClick={() =>
-        downloadCsv(
-          `${slugifyFilename(exportName)}.csv`,
-          tableToCsv(editedTable),
-        )
-      }
-    >
-      <Download aria-hidden="true" className="size-4" />
-      Export CSV
-    </Button>
-  </div>
-)}
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              downloadCsv(
+                `${slugifyFilename(exportName)}.csv`,
+                tableToCsv(editedTable),
+              )
+            }
+          >
+            <Download aria-hidden="true" className="size-4" />
+            Export CSV
+          </Button>
+        </div>
+      )}
 
 
       {/* =====================================================
@@ -613,7 +613,7 @@ const displayRows =
           ===================================================== */}
 
       <div
-  className="
+        className="
     data-table-scroll
     relative
     max-h-[34rem]
@@ -624,7 +624,7 @@ const displayRows =
     bg-white
     shadow-[0_1px_2px_rgba(18,35,50,0.05)]
   "
->
+      >
 
         <table
           className={`
@@ -720,17 +720,17 @@ const displayRows =
                     editedRows[i]?.[col.key];
 
                   const rowKey =
-  typeof row["__rowId"] === "string"
-    ? row["__rowId"]
-    : typeof row["particulars"] === "string"
-      ? row["particulars"]
-      : typeof row["param"] === "string"
-        ? row["param"]
-        : typeof row["cat"] === "string"
-          ? row["cat"]
-          : typeof row["group"] === "string"
-            ? row["group"]
-            : String(i);
+                    typeof row["__rowId"] === "string"
+                      ? row["__rowId"]
+                      : typeof row["particulars"] === "string"
+                        ? row["particulars"]
+                        : typeof row["param"] === "string"
+                          ? row["param"]
+                          : typeof row["cat"] === "string"
+                            ? row["cat"]
+                            : typeof row["group"] === "string"
+                              ? row["group"]
+                              : String(i);
 
                   const savedValue =
                     disclosureId
@@ -881,46 +881,46 @@ const displayRows =
                                 newValue,
                               );
                               if (isNewRow) {
-  const currentRows =
-    data.tableRows[disclosureId] ?? [];
+                                const currentRows =
+                                  data.tableRows[disclosureId] ?? [];
 
-  const currentRow =
-    currentRows.find(
-      (item) =>
-        item["__rowId"] === row["__rowId"],
-    ) ?? {
-      ...row,
-      __rowId: row["__rowId"],
-    };
+                                const currentRow =
+                                  currentRows.find(
+                                    (item) =>
+                                      item["__rowId"] === row["__rowId"],
+                                  ) ?? {
+                                    ...row,
+                                    __rowId: row["__rowId"],
+                                  };
 
-  const updatedRow = {
-    ...currentRow,
-    [col.key]: newValue,
-  };
+                                const updatedRow = {
+                                  ...currentRow,
+                                  [col.key]: newValue,
+                                };
 
-  const updatedRows =
-    currentRows.some(
-      (item) =>
-        item["__rowId"] === row["__rowId"],
-    )
-      ? currentRows.map((item) =>
-          item["__rowId"] === row["__rowId"]
-            ? updatedRow
-            : item,
-        )
-      : [
-          ...currentRows,
-          updatedRow,
-        ];
+                                const updatedRows =
+                                  currentRows.some(
+                                    (item) =>
+                                      item["__rowId"] === row["__rowId"],
+                                  )
+                                    ? currentRows.map((item) =>
+                                      item["__rowId"] === row["__rowId"]
+                                        ? updatedRow
+                                        : item,
+                                    )
+                                    : [
+                                      ...currentRows,
+                                      updatedRow,
+                                    ];
 
-  setTableRows(
-  disclosureId,
-  updatedRows as TableRow[],
-);
-}
+                                setTableRows(
+                                  disclosureId,
+                                  updatedRows as TableRow[],
+                                );
+                              }
                             }
                           }
-                        }
+                          }
                         />
                       ) : (
                         <span

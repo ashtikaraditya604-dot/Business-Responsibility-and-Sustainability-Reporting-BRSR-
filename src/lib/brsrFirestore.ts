@@ -1,12 +1,16 @@
 import {
+  arrayRemove,
+  arrayUnion,
   collection,
   deleteDoc,
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
 } from "firebase/firestore";
 
 import { firestore } from "@/lib/firebase.config";
@@ -56,6 +60,9 @@ export async function addTenantUser(
 ): Promise<TenantUser> {
   const userId = crypto.randomUUID();
 
+  const normalizedEmail = user.email.trim().toLowerCase();
+  const normalizedName = user.name.trim();
+
   const userRef = doc(
     firestore,
     "Tenants",
@@ -64,20 +71,40 @@ export async function addTenantUser(
     userId,
   );
 
+  const globalUserRef = doc(
+    firestore,
+    "users",
+    normalizedEmail,
+  );
+
   const tenantUser: TenantUser = {
     id: userId,
     tenantId,
-    email: user.email.trim().toLowerCase(),
-    name: user.name.trim(),
+    email: normalizedEmail,
+    name: normalizedName,
     role: user.role,
     status: "active",
   };
 
+  // Tenant-specific user profile
   await setDoc(userRef, {
     ...tenantUser,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+
+  // Global user profile
+  await setDoc(
+    globalUserRef,
+    {
+      email: normalizedEmail,
+      name: normalizedName,
+      tenantIds: arrayUnion(tenantId),
+    },
+    {
+      merge: true,
+    },
+  );
 
   return tenantUser;
 }
@@ -100,6 +127,42 @@ export async function getTenantUsers(
   }));
 }
 
+export async function getTenantUserByEmail(
+  tenantId: string,
+  email: string,
+): Promise<TenantUser | null> {
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const usersRef = collection(
+    firestore,
+    "Tenants",
+    tenantId,
+    "tenantUsers",
+  );
+
+  const userQuery = query(
+    usersRef,
+    where("email", "==", normalizedEmail),
+  );
+
+  const snapshot = await getDocs(userQuery);
+
+  if (snapshot.empty) {
+    return null;
+  }
+
+  const userDoc = snapshot.docs[0];
+
+  if (!userDoc) {
+    return null;
+  }
+
+  return {
+    id: userDoc.id,
+    ...(userDoc.data() as Omit<TenantUser, "id">),
+  };
+}
+
 export async function updateTenantUser(
   tenantId: string,
   userId: string,
@@ -117,12 +180,92 @@ export async function updateTenantUser(
     userId,
   );
 
+  const currentSnapshot = await getDoc(userRef);
+
+  if (!currentSnapshot.exists()) {
+    throw new Error("Tenant user not found.");
+  }
+
+  const currentUser =
+    currentSnapshot.data() as Omit<TenantUser, "id">;
+
+  const oldEmail = currentUser.email.trim().toLowerCase();
+  const newEmail = updates.email.trim().toLowerCase();
+  const newName = updates.name.trim();
+
   await updateDoc(userRef, {
-    name: updates.name.trim(),
-    email: updates.email.trim().toLowerCase(),
+    name: newName,
+    email: newEmail,
     role: updates.role,
     updatedAt: serverTimestamp(),
   });
+
+  // Email changed
+  if (oldEmail !== newEmail) {
+    const oldGlobalUserRef = doc(
+      firestore,
+      "users",
+      oldEmail,
+    );
+
+    const newGlobalUserRef = doc(
+      firestore,
+      "users",
+      newEmail,
+    );
+
+    const oldGlobalSnapshot = await getDoc(
+      oldGlobalUserRef,
+    );
+
+    if (oldGlobalSnapshot.exists()) {
+      const oldGlobalData = oldGlobalSnapshot.data();
+
+      const oldTenantIds = Array.isArray(
+        oldGlobalData["tenantIds"],
+      )
+        ? oldGlobalData["tenantIds"]
+        : [];
+
+      const remainingTenantIds =
+        oldTenantIds.filter(
+          (id: string) => id !== tenantId,
+        );
+
+      if (remainingTenantIds.length === 0) {
+        await deleteDoc(oldGlobalUserRef);
+      } else {
+        await updateDoc(oldGlobalUserRef, {
+          tenantIds: arrayRemove(tenantId),
+        });
+      }
+    }
+
+    await setDoc(
+      newGlobalUserRef,
+      {
+        email: newEmail,
+        name: newName,
+        tenantIds: arrayUnion(tenantId),
+      },
+      {
+        merge: true,
+      },
+    );
+  } else {
+    // Only name changed
+    await setDoc(
+      doc(firestore, "users", newEmail),
+      {
+        email: newEmail,
+        name: newName,
+        tenantIds: arrayUnion(tenantId),
+      },
+      {
+        merge: true,
+      },
+    );
+  }
 }
 
 export async function deleteTenantUser(
@@ -137,7 +280,55 @@ export async function deleteTenantUser(
     userId,
   );
 
+  const userSnapshot = await getDoc(userRef);
+
+  if (!userSnapshot.exists()) {
+    return;
+  }
+
+  const userData =
+    userSnapshot.data() as Omit<TenantUser, "id">;
+
+  const normalizedEmail =
+    userData.email.trim().toLowerCase();
+
+  const globalUserRef = doc(
+    firestore,
+    "users",
+    normalizedEmail,
+  );
+
+  const globalUserSnapshot = await getDoc(
+    globalUserRef,
+  );
+
+  // Remove tenant-specific profile
   await deleteDoc(userRef);
+
+  // Remove this tenant from the global user profile
+  if (globalUserSnapshot.exists()) {
+    const globalUserData =
+      globalUserSnapshot.data();
+
+    const tenantIds = Array.isArray(
+      globalUserData["tenantIds"],
+    )
+      ? globalUserData["tenantIds"]
+      : [];
+
+    const remainingTenantIds =
+      tenantIds.filter(
+        (id: string) => id !== tenantId,
+      );
+
+    if (remainingTenantIds.length === 0) {
+      await deleteDoc(globalUserRef);
+    } else {
+      await updateDoc(globalUserRef, {
+        tenantIds: arrayRemove(tenantId),
+      });
+    }
+  }
 }
 
 // --------------------------------
@@ -264,7 +455,7 @@ export async function uploadEvidenceFile(
 
     throw new Error(
       errorData?.error?.message ||
-        "Failed to upload evidence file.",
+      "Failed to upload evidence file.",
     );
   }
 
@@ -357,4 +548,100 @@ export async function loadEvidenceFiles(
   return Array.isArray(evidenceData.files)
     ? evidenceData.files
     : [];
+}
+
+// --------------------------------
+// Permanent Tenant Deletion
+// --------------------------------
+
+export async function permanentlyDeleteTenant(
+  tenantId: string,
+): Promise<void> {
+  // 1. Delete the complete tenant folder
+  //    from Cloudinary.
+  const cloudinaryResponse = await fetch(
+    "/brsr/tenant-purge",
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        tenantId,
+      }),
+    },
+  );
+
+  if (!cloudinaryResponse.ok) {
+    const errorData =
+      await cloudinaryResponse
+        .json()
+        .catch(() => null);
+
+    throw new Error(
+      errorData?.error ||
+      "Failed to delete Cloudinary tenant files.",
+    );
+  }
+  // 2. Delete all tenant users and update
+  //    their global /users documents.
+  const tenantUsersRef = collection(
+    firestore,
+    "Tenants",
+    tenantId,
+    "tenantUsers",
+  );
+
+  const tenantUsersSnapshot =
+    await getDocs(tenantUsersRef);
+
+  for (const userDoc of tenantUsersSnapshot.docs) {
+    await deleteTenantUser(
+      tenantId,
+      userDoc.id,
+    );
+  }
+
+  // 3. Get all BRSR reports.
+  const reportsRef = collection(
+    firestore,
+    "Tenants",
+    tenantId,
+    "brsrReports",
+  );
+
+  const reportsSnapshot =
+    await getDocs(reportsRef);
+
+  // 3. Delete each report and its evidence.
+  for (const reportDoc of reportsSnapshot.docs) {
+    const reportId = reportDoc.id;
+
+    const evidenceRef = collection(
+      firestore,
+      "Tenants",
+      tenantId,
+      "brsrReports",
+      reportId,
+      "evidence",
+    );
+
+    const evidenceSnapshot =
+      await getDocs(evidenceRef);
+
+    for (const evidenceDoc of evidenceSnapshot.docs) {
+      await deleteDoc(evidenceDoc.ref);
+    }
+
+    await deleteDoc(reportDoc.ref);
+  }
+
+  // 4. Finally delete the tenant document.
+  const tenantRef = doc(
+    firestore,
+    "Tenants",
+    tenantId,
+  );
+
+  await deleteDoc(tenantRef);
 }
