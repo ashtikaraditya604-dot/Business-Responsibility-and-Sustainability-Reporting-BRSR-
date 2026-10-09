@@ -545,30 +545,79 @@ export function DataTable({
   };
 
   const addRow = () => {
-    if (!disclosureId) {
-      return;
+  if (!disclosureId) {
+    return;
+  }
+
+  const hasSnoColumn = table.columns.some(
+    (column) => column.key === "sno",
+  );
+
+  /*
+   * Start with the rows already persisted in the context.
+   */
+  let rowsToPersist = [...persistedRows];
+
+  /*
+   * If this is an initially empty addable table,
+   * the first row is generated only for display.
+   *
+   * Before adding another row, persist that first row
+   * so it does not disappear.
+   */
+  if (
+    rowsToPersist.length === 0 &&
+    table.rows.length === 0 &&
+    displayRows.length > 0
+  ) {
+    const firstRow = displayRows[0];
+
+    if (firstRow) {
+      rowsToPersist.push({
+        ...firstRow,
+        __rowId:
+          typeof firstRow["__rowId"] === "string"
+            ? firstRow["__rowId"]
+            : "initial-row",
+      });
     }
+  }
 
-    const newRow = {
-      ...createEmptyRow(
-        table,
-        table.columns.some(
-          (column) => column.key === "sno",
-        )
-          ? displayRows.length + 1
-          : undefined,
-      ),
-      __rowId: createRowId(),
-    };
+  /*
+   * Calculate the next S. NO. from the rows that
+   * are actually going to be persisted.
+   */
+  let nextSno = 1;
 
-    setTableRows(
-      disclosureId,
-      [
-        ...persistedRows,
-        newRow,
-      ],
-    );
+  if (hasSnoColumn) {
+    const existingSnos = rowsToPersist
+      .map((row) => Number(row["sno"]))
+      .filter((value) => Number.isFinite(value));
+
+    if (existingSnos.length > 0) {
+      nextSno = Math.max(...existingSnos) + 1;
+    }
+  }
+
+  /*
+   * Create the new row.
+   */
+  const newRow = {
+    ...createEmptyRow(
+      table,
+      hasSnoColumn ? nextSno : undefined,
+    ),
+    __rowId: createRowId(),
   };
+
+  /*
+   * Save both the existing rows and the new row.
+   */
+  setTableRows(disclosureId, [
+    ...rowsToPersist,
+    newRow,
+  ]);
+};
 
 
   return (
@@ -621,7 +670,7 @@ export function DataTable({
     rounded-xl
     border
     border-border
-    bg-white
+    bg-surface
     shadow-[0_1px_2px_rgba(18,35,50,0.05)]
   "
       >
@@ -689,7 +738,7 @@ export function DataTable({
     font-semibold
     uppercase
     tracking-wide
-    text-paper
+    text-white
     whitespace-normal
     break-words
     [overflow-wrap:anywhere]

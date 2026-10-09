@@ -83,7 +83,7 @@ function PrinciplePage() {
           ) : null}
         </section>
 
-                <div className="flex justify-end">
+        <div className="flex justify-end">
           <button
             type="button"
             onClick={() => setExpandAll((current) => !current)}
@@ -129,7 +129,9 @@ function PrinciplePage() {
             <Link
               to="/brsr/principle/$id"
               params={{ id: String(prev.number) }}
-              search={{ reportId: undefined }}
+              search={(current) => ({
+                reportId: current.reportId,
+              })}
               className="group grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border bg-surface p-4 hover:border-primary/60"
             >
               <ArrowLeft aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -145,7 +147,9 @@ function PrinciplePage() {
             <Link
               to="/brsr/principle/$id"
               params={{ id: String(next.number) }}
-              search={{ reportId: undefined }}
+              search={(current) => ({
+                reportId: current.reportId,
+              })}
               className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-surface p-4 text-right hover:border-primary/60 sm:justify-self-end sm:w-full"
             >
               <span className="min-w-0">

@@ -95,6 +95,7 @@ function PolicyDataContainer({
           <input
             type="text"
             value={policyName}
+            readOnly={readOnly}
             onChange={(e) => {
   setPolicyName(e.target.value);
   update("policyName", e.target.value);
@@ -112,6 +113,7 @@ function PolicyDataContainer({
           <input
             type="text"
             value={approvalAuthority}
+            readOnly={readOnly}
             onChange={(e) => {
   setApprovalAuthority(e.target.value);
   update(
@@ -132,6 +134,7 @@ function PolicyDataContainer({
           <input
             type="date"
             value={approvalDate}
+            readOnly={readOnly}
             onChange={(e) => {
   setApprovalDate(e.target.value);
   update(
@@ -151,6 +154,7 @@ function PolicyDataContainer({
           <input
             type="text"
             value={reviewCadence}
+            readOnly={readOnly}
             onChange={(e) => {
   setReviewCadence(e.target.value);
   update(
@@ -170,6 +174,7 @@ function PolicyDataContainer({
 
           <textarea
             value={scope}
+            readOnly={readOnly}
             onChange={(e) => {
   setScope(e.target.value);
   update("scope", e.target.value);
@@ -188,6 +193,7 @@ function PolicyDataContainer({
           <input
             type="url"
             value={webLink}
+            readOnly={readOnly}
             onChange={(e) => {
   setWebLink(e.target.value);
   update("webLink", e.target.value);
@@ -836,11 +842,16 @@ setEvidenceFiles([]);
           </p>
         ) : null}
         {disclosure.responseType === "policy" ? (
-          <PolicyDataContainer
-  disclosureId={disclosure.id}
-  readOnly={readOnly}
-/>
-        ) : null}
+  <PolicyDataContainer
+    disclosureId={disclosure.id}
+    readOnly={
+      readOnly &&
+      ["P1.E.4", "P3.E.4", "P9.E.5"].includes(
+        disclosure.number ?? "",
+      )
+    }
+  />
+) : null}
 
         {tables.map((table, i) => (
           <DataTable

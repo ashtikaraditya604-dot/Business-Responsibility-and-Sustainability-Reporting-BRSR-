@@ -103,7 +103,7 @@ export function BRSRLandingPage() {
           </p>
 
           <Link
-            to="/brsr/reports"
+            to="/brsr/create-report"
             className="group inline-flex items-center gap-2 rounded-full px-6 py-3.5 font-semibold text-white"
             style={{
               background: GRADIENT,
@@ -245,7 +245,7 @@ export function BRSRLandingPage() {
           </div>
 
           <Link
-            to="/brsr/reports"
+            to="/brsr/create-report"
             className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 font-semibold"
             style={{ color: PURPLE_DEEP }}
           >
