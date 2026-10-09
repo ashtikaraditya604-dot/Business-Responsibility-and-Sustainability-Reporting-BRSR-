@@ -1,16 +1,23 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 
+import { exportBRSRPdf } from "@/utils/exportBRSRPdf";
+
 import { useBRSRData } from "@/context/BRSRDataContext";
+
 import { DisclosureList } from "@/components/brsr/DisclosureList";
+
 import { PageHeader } from "@/components/brsr/PageHeader";
 
 import { generalDisclosureGroups } from "@/data/generalDisclosures";
+
 import {
   governanceDisclosures,
   matrixQuestions,
 } from "@/data/managementProcess";
+
 import { allPrincipleContent } from "@/data/principles";
+
 import { PRINCIPLES, report } from "@/data/report";
 
 export const Route = createFileRoute("/brsr/executive-summary")({
@@ -42,6 +49,7 @@ export const Route = createFileRoute("/brsr/executive-summary")({
         content: "summary_large_image",
       },
     ],
+
     links: [
       {
         rel: "canonical",
@@ -118,11 +126,9 @@ function MatrixReportTable() {
                 </td>
 
                 {PRINCIPLES.map((principle) => {
-                  const cellKey =
-                    `${question.id}-P${principle.number}`;
+                  const cellKey = `${question.id}-P${principle.number}`;
 
-                  const value =
-                    data.matrixResponses[cellKey] ?? "";
+                  const value = data.matrixResponses[cellKey] ?? "";
 
                   return (
                     <td
@@ -130,9 +136,7 @@ function MatrixReportTable() {
                       className="px-4 py-4 align-top"
                     >
                       <div className="whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground">
-                        {value.trim()
-                          ? value
-                          : "Not supplied"}
+                        {value.trim() ? value : "Not supplied"}
                       </div>
                     </td>
                   );
@@ -162,9 +166,7 @@ function EntityInformation() {
     fallback: string,
   ) => {
     return (
-      entityDetails[
-        `${particular}.response`
-      ] || fallback
+      entityDetails[`${particular}.response`] || fallback
     );
   };
 
@@ -252,6 +254,8 @@ function EntityInformation() {
 }
 
 function ExecutiveSummaryPage() {
+  const { data, identity } = useBRSRData();
+
   return (
     <div className="page-enter">
       <PageHeader
@@ -261,10 +265,38 @@ function ExecutiveSummaryPage() {
         meta={
           <button
             type="button"
-            onClick={() =>
-              typeof window !== "undefined" &&
-              window.print()
-            }
+            onClick={() => {
+              const disclosures = [
+                ...generalDisclosureGroups.flatMap(
+                  (group) => group.disclosures,
+                ),
+                ...governanceDisclosures,
+                ...allPrincipleContent.flatMap((principle) => [
+                  ...principle.essential,
+                  ...principle.leadership,
+                ]),
+              ];
+
+              if (!identity) {
+                console.error(
+                  "No active BRSR report selected.",
+                );
+                return;
+              }
+
+              void exportBRSRPdf({
+                disclosures,
+                data,
+                tenantId: identity.tenantId,
+                reportId: identity.reportId,
+                contextLabel: "BRSR Report",
+                companyName:
+  sessionStorage.getItem("activeTenantName") ||
+  report.brand,
+                reportingPeriod:
+                  report.reportingYearLabel,
+              });
+            }}
             className="no-print inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground"
           >
             <Printer
@@ -277,7 +309,6 @@ function ExecutiveSummaryPage() {
       />
 
       <main className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6">
-
         {/* =====================================================
             REPORT INFORMATION
         ====================================================== */}
@@ -317,11 +348,11 @@ function ExecutiveSummaryPage() {
                   </div>
 
                   <DisclosureList
-  disclosures={group.disclosures}
-  contextLabel={`BRSR Report · Section A · ${group.title}`}
-  expandAll={true}
-  readOnly={true}
-/>
+                    disclosures={group.disclosures}
+                    contextLabel={`BRSR Report · Section A · ${group.title}`}
+                    expandAll={true}
+                    readOnly={true}
+                  />
                 </section>
               ),
             )}
@@ -379,11 +410,11 @@ function ExecutiveSummaryPage() {
             </div>
 
             <DisclosureList
-  disclosures={governanceDisclosures}
-  contextLabel="BRSR Report · Section B · Governance, leadership and oversight"
-  expandAll={true}
-  readOnly={true}
-/>
+              disclosures={governanceDisclosures}
+              contextLabel="BRSR Report · Section B · Governance, leadership and oversight"
+              expandAll={true}
+              readOnly={true}
+            />
           </section>
         </section>
 
@@ -424,7 +455,7 @@ function ExecutiveSummaryPage() {
                             p.number ===
                             principleNumber,
                         )?.title ??
-                        `Principle ${principleNumber}`
+                          `Principle ${principleNumber}`
                       }
                     </h3>
                   </div>
@@ -444,11 +475,13 @@ function ExecutiveSummaryPage() {
                       </div>
 
                       <DisclosureList
-  disclosures={principle.essential}
-  contextLabel={`BRSR Report · Principle ${principleNumber} · Essential`}
-  expandAll={true}
-  readOnly={true}
-/>
+                        disclosures={
+                          principle.essential
+                        }
+                        contextLabel={`BRSR Report · Principle ${principleNumber} · Essential`}
+                        expandAll={true}
+                        readOnly={true}
+                      />
                     </section>
                   ) : null}
 
@@ -467,11 +500,13 @@ function ExecutiveSummaryPage() {
                       </div>
 
                       <DisclosureList
-  disclosures={principle.leadership}
-  contextLabel={`BRSR Report · Principle ${principleNumber} · Leadership`}
-  expandAll={true}
-  readOnly={true}
-/>
+                        disclosures={
+                          principle.leadership
+                        }
+                        contextLabel={`BRSR Report · Principle ${principleNumber} · Leadership`}
+                        expandAll={true}
+                        readOnly={true}
+                      />
                     </section>
                   ) : null}
                 </section>

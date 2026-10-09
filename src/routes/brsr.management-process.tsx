@@ -6,6 +6,7 @@ import { DisclosureList } from "@/components/brsr/DisclosureList";
 import { DisclosureStatusBadge } from "@/components/brsr/badges";
 import { governanceDisclosures, matrixQuestions } from "@/data/managementProcess";
 import { PRINCIPLES, report } from "@/data/report";
+import { useBRSRData } from "@/context/BRSRDataContext";
 
 export const Route = createFileRoute("/brsr/management-process")({
   head: () => ({
@@ -146,14 +147,14 @@ function EditableMatrixCell({
   );
 }
 
+
 function EditableMatrixTable() {
-  const [values, setValues] = useState<Record<string, string>>({});
+  const { data, setMatrixResponse } = useBRSRData();
+
+  const values = data.matrixResponses ?? {};
 
   const updateCell = (cellKey: string, value: string) => {
-    setValues((current) => ({
-      ...current,
-      [cellKey]: value,
-    }));
+    setMatrixResponse(cellKey, value);
   };
 
   return (
@@ -212,9 +213,7 @@ function EditableMatrixTable() {
                       <EditableMatrixCell
                         value={value}
                         placeholder={
-                          isLinkCell
-                            ? "Paste link"
-                            : "Enter response"
+                          isLinkCell ? "Paste link" : "Enter response"
                         }
                         isLinkCell={isLinkCell}
                         onChange={(newValue) =>
@@ -237,6 +236,7 @@ function EditableMatrixTable() {
     </figure>
   );
 }
+
 
 function SectionB() {
   const [expandAll, setExpandAll] = useState(false);

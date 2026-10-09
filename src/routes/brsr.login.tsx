@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+
 import {
   ArrowRight,
   Check,
@@ -24,12 +25,9 @@ function BRSRLogin() {
 
       await signInWithGoogle();
 
-      navigate({
-        to: "/brsr",
-        search: {
-          reportId: undefined,
-        },
-      });
+navigate({
+  to: "/brsr/create-report",
+});
     } catch (error) {
       console.error("Google login failed:", error);
       alert("Google login failed. Please try again.");
@@ -39,200 +37,394 @@ function BRSRLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7FAFC] text-[#071B2B]">
-      {/* Top accent */}
-      <div className="h-1 bg-[#5BA9D6]" />
+    <div className="relative min-h-screen overflow-hidden bg-[#F4F3EF] text-[#061C2B]">
 
-      <main className="flex min-h-[calc(100vh-4px)] items-center px-6 py-12 lg:px-10">
-        <div className="mx-auto grid w-full max-w-6xl overflow-hidden rounded-3xl border border-[#D6E3EB] bg-white shadow-[0_24px_70px_rgba(7,27,43,0.08)] lg:grid-cols-[1.1fr_0.9fr]">
+      {/* =========================================================
+          TOP ACCENT
+      ========================================================= */}
+
+      <div className="relative z-20 h-[3px] bg-[#35A6D8]" />
+
+      {/* =========================================================
+          PAGE BACKGROUND
+      ========================================================= */}
+
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+
+        {/* =====================================================
+            CLEAN BACKGROUND
+            No blue gradient
+        ===================================================== */}
+
+        <div className="absolute inset-0 bg-[#F4F3EF]" />
+
+        {/* =====================================================
+            VISIBLE TECHNICAL GRID / LINING PATTERN
+        ===================================================== */}
+
+        <div
+          className="absolute inset-0 opacity-[0.48]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(6,28,43,0.065) 1px, transparent 1px), linear-gradient(90deg, rgba(6,28,43,0.065) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+          }}
+        />
+
+        {/* Slightly stronger smaller grid */}
+
+        <div
+          className="absolute inset-0 opacity-[0.20]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(53,166,216,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(53,166,216,0.08) 1px, transparent 1px)",
+            backgroundSize: "112px 112px",
+          }}
+        />
+
+        {/* =====================================================
+            LARGE DECORATIVE RINGS — TOP RIGHT
+            Rings intentionally kept
+        ===================================================== */}
+
+        <div className="absolute -right-[170px] -top-[190px] h-[560px] w-[560px] rounded-full border border-[#B9DCEB]/70" />
+
+        <div className="absolute -right-[110px] -top-[130px] h-[430px] w-[430px] rounded-full border-[22px] border-[#DCEEF4]/70" />
+
+        <div className="absolute -right-[55px] -top-[75px] h-[310px] w-[310px] rounded-full border border-[#C5E3EE]/80" />
+
+        {/* =====================================================
+            LARGE DECORATIVE RINGS — BOTTOM LEFT
+            Rings intentionally kept
+        ===================================================== */}
+
+        <div className="absolute -bottom-[250px] -left-[220px] h-[570px] w-[570px] rounded-full border border-[#C5E3EE]/60" />
+
+        <div className="absolute -bottom-[190px] -left-[160px] h-[430px] w-[430px] rounded-full border-[20px] border-[#E1F0F5]/80" />
+
+        {/* =====================================================
+            SMALL TECHNICAL ACCENTS
+        ===================================================== */}
+
+        <div className="absolute left-[7%] top-[25%] h-2 w-2 rounded-full bg-[#35A6D8]/30" />
+
+        <div className="absolute left-[8%] top-[25%] h-8 w-8 rounded-full border border-[#35A6D8]/20" />
+
+        <div className="absolute right-[9%] bottom-[24%] h-2 w-2 rounded-full bg-[#35A6D8]/30" />
+
+        <div className="absolute right-[8.6%] bottom-[23.5%] h-8 w-8 rounded-full border border-[#35A6D8]/20" />
+
+      </div>
+
+      {/* =========================================================
+          MAIN LOGIN AREA
+      ========================================================= */}
+
+      <main className="relative z-10 flex min-h-[calc(100vh-3px)] items-center px-5 py-8 sm:px-8 lg:px-10">
+
+        <div className="mx-auto grid w-full max-w-[1120px] overflow-hidden rounded-[28px] border border-[#C9DDE5] bg-white shadow-[0_30px_90px_rgba(6,28,43,0.13)] lg:grid-cols-[1.05fr_0.95fr]">
 
           {/* =====================================================
-              LEFT — PRODUCT INTRODUCTION
+              LEFT — BRSR BRAND PANEL
           ===================================================== */}
-          <section className="relative overflow-hidden border-b border-[#DCE7EF] bg-[#F8FBFD] px-7 py-10 sm:px-10 lg:border-b-0 lg:border-r lg:px-12 lg:py-14">
 
-            {/* Decorative background */}
-            <div className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full border-[40px] border-[#E8F3F8]" />
+          <section className="relative overflow-hidden bg-[#061C2B] px-7 py-10 sm:px-10 lg:px-12 lg:py-12">
+
+            {/* =================================================
+                DARK PANEL GRID
+            ================================================= */}
+
+            <div
+              className="pointer-events-none absolute inset-0 opacity-[0.24]"
+              style={{
+                backgroundImage:
+                  "linear-gradient(rgba(75,174,216,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(75,174,216,0.22) 1px, transparent 1px)",
+                backgroundSize: "54px 54px",
+              }}
+            />
+
+            {/* =================================================
+                SUBTLE PANEL HIGHLIGHT
+            ================================================= */}
+
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(49,155,203,0.05),transparent_45%,rgba(49,155,203,0.03))]" />
+
+            {/* =================================================
+                DECORATIVE RINGS — LEFT PANEL
+                Kept as part of the design
+            ================================================= */}
+
+            <div className="pointer-events-none absolute -right-28 -top-28 h-[380px] w-[380px] rounded-full border-[38px] border-[#0C3044]" />
+
+            <div className="pointer-events-none absolute -right-5 -top-5 h-[230px] w-[230px] rounded-full border-[18px] border-[#10384D]" />
+
+            <div className="pointer-events-none absolute -bottom-40 -left-40 h-[400px] w-[400px] rounded-full border-[34px] border-[#092A3D]" />
 
             <div className="relative">
 
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C9DCE8] bg-white px-4 py-2">
-                <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
+              {/* =================================================
+                  PLATFORM LABEL
+              ================================================= */}
 
-                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#28688F]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#31566B] bg-[#0B2A3D] px-4 py-2">
+
+                <span className="h-1.5 w-1.5 rounded-full bg-[#F3A44A]" />
+
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#8CCBE8]">
                   BRSR REPORTING PLATFORM
                 </span>
+
               </div>
 
-              <h1 className="mt-7 text-4xl font-bold leading-[1.05] tracking-tight text-[#071B2B] sm:text-5xl">
+              {/* =================================================
+                  HEADING
+              ================================================= */}
+
+              <h1 className="mt-7 max-w-[560px] text-[40px] font-extrabold leading-[1.02] tracking-[-0.035em] text-[#F8FAFB] sm:text-[46px]">
+
                 Your BRSR
+
                 <br />
+
                 reporting workspace.
+
               </h1>
 
-              <p className="mt-6 max-w-xl text-base leading-7 text-[#587184]">
+              {/* =================================================
+                  DESCRIPTION
+              ================================================= */}
+
+              <p className="mt-5 max-w-[520px] text-sm leading-7 text-[#A9BFCC] sm:text-[15px]">
+
                 Bring disclosures, reporting information and supporting
                 evidence together in one structured workspace built for
                 your organization.
+
               </p>
 
+              {/* =================================================
+                  FEATURES
+              ================================================= */}
 
-              {/* Product highlights */}
-              <div className="mt-9 space-y-4">
+              <div className="mt-8 space-y-5">
 
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF5FB]">
-                    <FileCheck2 className="size-4 text-[#4D9AC6]" />
+                {/* Feature 1 */}
+
+                <div className="flex items-start gap-3.5">
+
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#28536A] bg-[#0B3045]">
+
+                    <FileCheck2 className="size-[17px] text-[#4FB1DE]" />
+
                   </div>
 
-                  <div>
-                    <p className="text-sm font-semibold text-[#071B2B]">
+                  <div className="pt-0.5">
+
+                    <p className="text-[13px] font-bold text-white">
                       Structured BRSR disclosures
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-[#718798]">
+                    <p className="mt-1 text-[11px] leading-5 text-[#8FA9B7]">
                       Manage information across reporting sections and
                       disclosure areas.
                     </p>
+
                   </div>
+
                 </div>
 
+                {/* Feature 2 */}
 
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF5FB]">
-                    <ShieldCheck className="size-4 text-[#4D9AC6]" />
+                <div className="flex items-start gap-3.5">
+
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#28536A] bg-[#0B3045]">
+
+                    <ShieldCheck className="size-[17px] text-[#4FB1DE]" />
+
                   </div>
 
-                  <div>
-                    <p className="text-sm font-semibold text-[#071B2B]">
+                  <div className="pt-0.5">
+
+                    <p className="text-[13px] font-bold text-white">
                       Evidence-ready information
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-[#718798]">
+                    <p className="mt-1 text-[11px] leading-5 text-[#8FA9B7]">
                       Keep supporting evidence connected with relevant
                       reporting information.
                     </p>
+
                   </div>
+
                 </div>
 
+                {/* Feature 3 */}
 
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF5FB]">
-                    <Users className="size-4 text-[#4D9AC6]" />
+                <div className="flex items-start gap-3.5">
+
+                  <div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-[#28536A] bg-[#0B3045]">
+
+                    <Users className="size-[17px] text-[#4FB1DE]" />
+
                   </div>
 
-                  <div>
-                    <p className="text-sm font-semibold text-[#071B2B]">
+                  <div className="pt-0.5">
+
+                    <p className="text-[13px] font-bold text-white">
                       Organization-level workspace
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-[#718798]">
+                    <p className="mt-1 text-[11px] leading-5 text-[#8FA9B7]">
                       Keep reporting data associated with your organization
                       and its authorized users.
                     </p>
+
                   </div>
+
                 </div>
 
               </div>
 
+              {/* =================================================
+                  TRUST ROW
+              ================================================= */}
 
-              {/* Small trust row */}
-              <div className="mt-10 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#DCE7EF] pt-6 text-xs text-[#718798]">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-3.5 text-[#4D9AC6]" />
+              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 border-t border-[#234658] pt-5">
+
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#8FA9B7]">
+
+                  <Check className="size-3 text-[#4FB1DE]" />
+
                   9 BRSR Principles
+
                 </span>
 
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-3.5 text-[#4D9AC6]" />
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#8FA9B7]">
+
+                  <Check className="size-3 text-[#4FB1DE]" />
+
                   Centralized reporting
+
                 </span>
 
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="size-3.5 text-[#4D9AC6]" />
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold text-[#8FA9B7]">
+
+                  <Check className="size-3 text-[#4FB1DE]" />
+
                   Evidence management
+
                 </span>
+
               </div>
 
             </div>
-          </section>
 
+          </section>
 
           {/* =====================================================
               RIGHT — LOGIN
           ===================================================== */}
-          <section className="flex items-center bg-white px-7 py-10 sm:px-10 lg:px-12 lg:py-14">
 
-            <div className="mx-auto w-full max-w-sm">
+          <section className="relative flex items-center bg-white px-7 py-10 sm:px-10 lg:px-12 lg:py-12">
+
+            {/* Subtle neutral background */}
+
+            <div className="pointer-events-none absolute inset-0 bg-[#FFFFFF]" />
+
+            <div className="relative mx-auto w-full max-w-[370px]">
+
+              {/* =================================================
+                  LOGIN HEADER
+              ================================================= */}
 
               <div className="text-center">
 
-                <div className="mx-auto flex size-12 items-center justify-center rounded-2xl border border-[#C9DCE8] bg-[#F0F7FB]">
-                  <ShieldCheck className="size-6 text-[#4D9AC6]" />
+                <div className="mx-auto flex size-[54px] items-center justify-center rounded-2xl border border-[#C6DFE9] bg-[#EDF7FA] shadow-[0_5px_18px_rgba(49,155,203,0.08)]">
+
+                  <ShieldCheck className="size-6 text-[#319BCB]" />
+
                 </div>
 
-                <h2 className="mt-6 text-3xl font-bold tracking-tight text-[#071B2B]">
+                <h2 className="mt-5 text-[30px] font-extrabold tracking-[-0.025em] text-[#061C2B]">
                   Welcome back
                 </h2>
 
-                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#718798]">
-                  Sign in to access your organization's BRSR reporting
-                  workspace.
+                <p className="mx-auto mt-3 max-w-[320px] text-[13px] leading-6 text-[#718692]">
+                  Sign in to access your organization's BRSR
+                  reporting workspace.
                 </p>
 
               </div>
 
+              {/* =================================================
+                  GOOGLE LOGIN
+              ================================================= */}
 
-              {/* Login action */}
               <div className="mt-8">
 
                 <button
                   type="button"
                   onClick={handleGoogleLogin}
                   disabled={loading}
-                  className="group flex w-full items-center justify-center gap-3 rounded-xl border border-[#C9DCE8] bg-white px-5 py-4 text-sm font-semibold text-[#071B2B] shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#8FBDD6] hover:bg-[#F8FBFD] hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
+                  className="group flex w-full items-center gap-3 rounded-xl border border-[#BCD3DE] bg-white px-4 py-4 text-[13px] font-bold text-[#061C2B] shadow-[0_4px_14px_rgba(6,28,43,0.045)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#319BCB] hover:bg-[#F9FCFD] hover:shadow-[0_12px_30px_rgba(6,28,43,0.09)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <span className="flex size-7 items-center justify-center rounded-md border border-[#E1E9EE] bg-white text-sm font-bold text-[#4285F4]">
+
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-[#DCE6EB] bg-white text-[15px] font-bold text-[#4285F4]">
                     G
                   </span>
 
-                  <span>
+                  <span className="flex-1 text-left">
+
                     {loading
                       ? "Signing in..."
                       : "Continue with Google"}
+
                   </span>
 
                   {!loading && (
-                    <ArrowRight className="ml-auto size-4 text-[#8AA0AF] transition-transform group-hover:translate-x-0.5" />
+                    <ArrowRight className="size-4 text-[#8298A5] transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[#319BCB]" />
                   )}
+
                 </button>
 
               </div>
 
+              {/* =================================================
+                  SECURITY CARD
+              ================================================= */}
 
-              {/* Security note */}
-              <div className="mt-6 rounded-xl border border-[#DCE8EF] bg-[#F8FAFC] p-4">
+              <div className="mt-6 rounded-xl border border-[#D4E3E9] bg-[#F7FAFB] p-4">
+
                 <div className="flex items-start gap-3">
 
-                  <ShieldCheck className="mt-0.5 size-4 shrink-0 text-[#4D9AC6]" />
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF5F9]">
+
+                    <ShieldCheck className="size-[15px] text-[#319BCB]" />
+
+                  </div>
 
                   <div>
-                    <p className="text-xs font-semibold text-[#071B2B]">
+
+                    <p className="text-[11px] font-bold text-[#061C2B]">
                       Secure organization access
                     </p>
 
-                    <p className="mt-1 text-xs leading-5 text-[#718798]">
+                    <p className="mt-1 text-[10px] leading-5 text-[#718692]">
                       Your account is checked against your organization's
                       authorized BRSR access before entering the workspace.
                     </p>
+
                   </div>
 
                 </div>
+
               </div>
 
+              {/* =================================================
+                  BOTTOM NOTE
+              ================================================= */}
 
-              {/* Bottom note */}
-              <p className="mt-6 text-center text-xs leading-5 text-[#8AA0AF]">
+              <p className="mt-6 text-center text-[10px] leading-5 text-[#8A9DA8]">
                 By signing in, you agree to use the BRSR reporting
                 platform responsibly.
               </p>
@@ -242,7 +434,9 @@ function BRSRLogin() {
           </section>
 
         </div>
+
       </main>
+
     </div>
   );
 }

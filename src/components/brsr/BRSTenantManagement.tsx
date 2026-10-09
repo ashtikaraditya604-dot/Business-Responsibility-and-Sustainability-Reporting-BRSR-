@@ -19,17 +19,9 @@ import {
   X,
 } from "lucide-react";
 
-import {
-  firestore,
-} from "@/lib/firebase.config";
-
-import {
-  useAuth,
-} from "@/context/AuthContext";
-
-import {
-  addTenantUser,
-} from "@/lib/brsrFirestore";
+import { firestore } from "@/lib/firebase.config";
+import { useAuth } from "@/context/AuthContext";
+import { addTenantUser } from "@/lib/brsrFirestore";
 
 type Tenant = {
   id: string;
@@ -54,33 +46,20 @@ export default function BRSTenantManagement() {
   // TENANTS
   // =========================================================
 
-  const [tenants, setTenants] =
-    useState<Tenant[]>([]);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState<string | null>(null);
+  const [tenants, setTenants] = useState<Tenant[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   // =========================================================
   // CREATE ORGANIZATION
   // =========================================================
 
-  const [creating, setCreating] =
-    useState(false);
+  const [creating, setCreating] = useState(false);
 
-  const [tenantName, setTenantName] =
-    useState("");
-
-  const [tenantUrl, setTenantUrl] =
-    useState("");
-
-  const [appAdminName, setAppAdminName] =
-    useState("");
-
-  const [appAdminEmail, setAppAdminEmail] =
-    useState("");
+  const [tenantName, setTenantName] = useState("");
+  const [tenantUrl, setTenantUrl] = useState("");
+  const [appAdminName, setAppAdminName] = useState("");
+  const [appAdminEmail, setAppAdminEmail] = useState("");
 
   // =========================================================
   // INLINE EDIT
@@ -89,14 +68,9 @@ export default function BRSTenantManagement() {
   const [editingTenantId, setEditingTenantId] =
     useState<string | null>(null);
 
-  const [editTenantName, setEditTenantName] =
-    useState("");
-
-  const [editTenantUrl, setEditTenantUrl] =
-    useState("");
-
-  const [savingTenant, setSavingTenant] =
-    useState(false);
+  const [editTenantName, setEditTenantName] = useState("");
+  const [editTenantUrl, setEditTenantUrl] = useState("");
+  const [savingTenant, setSavingTenant] = useState(false);
 
   // =========================================================
   // LOAD TENANTS
@@ -107,30 +81,20 @@ export default function BRSTenantManagement() {
       setLoading(true);
       setError(null);
 
-      const snapshot =
-        await getDocs(
-          collection(
-            firestore,
-            "Tenants",
-          ),
-        );
+      const snapshot = await getDocs(
+        collection(firestore, "Tenants"),
+      );
 
-      const tenantList =
-        snapshot.docs
-          .map((item) => ({
-            id: item.id,
-            ...(item.data() as Omit<
-              Tenant,
-              "id"
-            >),
-          }))
-          .filter(
-            (tenant) =>
-              tenant.status !==
-              "inactive" &&
-              tenant.applications?.brsr !==
-              false,
-          );
+      const tenantList = snapshot.docs
+        .map((item) => ({
+          id: item.id,
+          ...(item.data() as Omit<Tenant, "id">),
+        }))
+        .filter(
+          (tenant) =>
+            tenant.status !== "inactive" &&
+            tenant.applications?.brsr !== false,
+        );
 
       setTenants(tenantList);
     } catch (err) {
@@ -139,9 +103,7 @@ export default function BRSTenantManagement() {
         err,
       );
 
-      setError(
-        "Failed to load organizations.",
-      );
+      setError("Failed to load organizations.");
     } finally {
       setLoading(false);
     }
@@ -152,54 +114,35 @@ export default function BRSTenantManagement() {
   // =========================================================
 
   useEffect(() => {
-    if (
-      !authLoading &&
-      isSuperAdmin
-    ) {
+    if (!authLoading && isSuperAdmin) {
       void loadTenants();
     }
-  }, [
-    authLoading,
-    isSuperAdmin,
-  ]);
+  }, [authLoading, isSuperAdmin]);
 
   // =========================================================
   // CREATE ORGANIZATION
   // =========================================================
 
   const createTenant = async () => {
-    const trimmedName =
-      tenantName.trim();
-
-    const trimmedUrl =
-      tenantUrl.trim();
-
-    const trimmedAppAdminName =
-      appAdminName.trim();
-
-    const trimmedAppAdminEmail =
-      appAdminEmail
-        .trim()
-        .toLowerCase();
+    const trimmedName = tenantName.trim();
+    const trimmedUrl = tenantUrl.trim();
+    const trimmedAppAdminName = appAdminName.trim();
+    const trimmedAppAdminEmail = appAdminEmail
+      .trim()
+      .toLowerCase();
 
     if (!trimmedName) {
-      setError(
-        "Please enter an organization name.",
-      );
+      setError("Please enter an organization name.");
       return;
     }
 
     if (!trimmedAppAdminName) {
-      setError(
-        "Please enter the App Admin name.",
-      );
+      setError("Please enter the App Admin name.");
       return;
     }
 
     if (!trimmedAppAdminEmail) {
-      setError(
-        "Please enter the App Admin email.",
-      );
+      setError("Please enter the App Admin email.");
       return;
     }
 
@@ -207,14 +150,10 @@ export default function BRSTenantManagement() {
       setCreating(true);
       setError(null);
 
-      /*
-       * Generate unique tenant ID.
-       */
+      // Generate unique tenant ID
       const tenantId = crypto.randomUUID();
 
-      /*
-       * Create Cloudinary tenant folder first.
-       */
+      // Create Cloudinary tenant folder first
       const cloudinaryResponse = await fetch(
         "/brsr/tenant-management",
         {
@@ -230,66 +169,51 @@ export default function BRSTenantManagement() {
 
       if (!cloudinaryResponse.ok) {
         const errorData =
-          await cloudinaryResponse.json().catch(() => null);
+          await cloudinaryResponse
+            .json()
+            .catch(() => null);
 
         throw new Error(
           errorData?.error ||
-          "Failed to create Cloudinary tenant folder.",
+            "Failed to create Cloudinary tenant folder.",
         );
       }
 
-      /*
-       * Create tenant document.
-       */
+      // Create tenant document
       const tenantRef = doc(
         firestore,
         "Tenants",
         tenantId,
       );
 
-      await setDoc(
-        tenantRef,
-        {
-          tenantId,
-          tenantName: trimmedName,
-          tenantUrl: trimmedUrl || "",
-          status: "active",
-          applications: {
-            brsr: true,
-          },
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        },
-      );
-
-      /*
-       * Create initial App Admin.
-       */
-      await addTenantUser(
+      await setDoc(tenantRef, {
         tenantId,
-        {
-          name:
-            trimmedAppAdminName,
+        tenantName: trimmedName,
+        tenantUrl: trimmedUrl || "",
+        status: "active",
 
-          email:
-            trimmedAppAdminEmail,
-
-          role:
-            "AppAdmin",
+        applications: {
+          brsr: true,
         },
-      );
 
-      /*
-       * Clear form.
-       */
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      // Create initial App Admin
+      await addTenantUser(tenantId, {
+        name: trimmedAppAdminName,
+        email: trimmedAppAdminEmail,
+        role: "AppAdmin",
+      });
+
+      // Clear form
       setTenantName("");
       setTenantUrl("");
       setAppAdminName("");
       setAppAdminEmail("");
 
-      /*
-       * Refresh list.
-       */
+      // Refresh list
       await loadTenants();
     } catch (err) {
       console.error(
@@ -309,25 +233,18 @@ export default function BRSTenantManagement() {
   // OPEN INLINE EDIT
   // =========================================================
 
-  const openTenantEdit = (
-    tenant: Tenant,
-  ) => {
+  const openTenantEdit = (tenant: Tenant) => {
     const tenantId =
-      tenant.tenantId ||
-      tenant.id;
+      tenant.tenantId || tenant.id;
 
-    setEditingTenantId(
-      tenantId,
-    );
+    setEditingTenantId(tenantId);
 
     setEditTenantName(
-      tenant.tenantName ||
-      "",
+      tenant.tenantName || "",
     );
 
     setEditTenantUrl(
-      tenant.tenantUrl ||
-      "",
+      tenant.tenantUrl || "",
     );
 
     setError(null);
@@ -339,9 +256,7 @@ export default function BRSTenantManagement() {
 
   const closeTenantEdit = () => {
     setEditingTenantId(null);
-
     setEditTenantName("");
-
     setEditTenantUrl("");
   };
 
@@ -353,20 +268,15 @@ export default function BRSTenantManagement() {
     tenant: Tenant,
   ) => {
     const tenantId =
-      tenant.tenantId ||
-      tenant.id;
+      tenant.tenantId || tenant.id;
 
-    const name =
-      editTenantName.trim();
-
-    const url =
-      editTenantUrl.trim();
+    const name = editTenantName.trim();
+    const url = editTenantUrl.trim();
 
     if (!name) {
       setError(
         "Organization name cannot be empty.",
       );
-
       return;
     }
 
@@ -374,56 +284,34 @@ export default function BRSTenantManagement() {
       setSavingTenant(true);
       setError(null);
 
-      const tenantRef =
-        doc(
-          firestore,
-          "Tenants",
-          tenantId,
-        );
-
-      await updateDoc(
-        tenantRef,
-        {
-          tenantName:
-            name,
-
-          tenantUrl:
-            url,
-
-          updatedAt:
-            serverTimestamp(),
-        },
+      const tenantRef = doc(
+        firestore,
+        "Tenants",
+        tenantId,
       );
 
-      /*
-       * Update UI immediately.
-       */
-      setTenants(
-        (current) =>
-          current.map(
-            (item) => {
-              const itemId =
-                item.tenantId ||
-                item.id;
+      await updateDoc(tenantRef, {
+        tenantName: name,
+        tenantUrl: url,
+        updatedAt: serverTimestamp(),
+      });
 
-              if (
-                itemId !==
-                tenantId
-              ) {
-                return item;
-              }
+      // Update UI immediately
+      setTenants((current) =>
+        current.map((item) => {
+          const itemId =
+            item.tenantId || item.id;
 
-              return {
-                ...item,
+          if (itemId !== tenantId) {
+            return item;
+          }
 
-                tenantName:
-                  name,
-
-                tenantUrl:
-                  url,
-              };
-            },
-          ),
+          return {
+            ...item,
+            tenantName: name,
+            tenantUrl: url,
+          };
+        }),
       );
 
       closeTenantEdit();
@@ -449,13 +337,11 @@ export default function BRSTenantManagement() {
     tenant: Tenant,
   ) => {
     const tenantId =
-      tenant.tenantId ||
-      tenant.id;
+      tenant.tenantId || tenant.id;
 
-    const confirmed =
-      window.confirm(
-        `Are you sure you want to mark "${tenant.tenantName || "this organization"}" for deletion?`,
-      );
+    const confirmed = window.confirm(
+      `Are you sure you want to mark "${tenant.tenantName || "this organization"}" for deletion?`,
+    );
 
     if (!confirmed) {
       return;
@@ -464,51 +350,32 @@ export default function BRSTenantManagement() {
     try {
       setError(null);
 
-      const tenantRef =
-        doc(
-          firestore,
-          "Tenants",
-          tenantId,
-        );
-
-      await updateDoc(
-        tenantRef,
-        {
-          status:
-            "marked_for_deletion",
-
-          updatedAt:
-            serverTimestamp(),
-        },
+      const tenantRef = doc(
+        firestore,
+        "Tenants",
+        tenantId,
       );
 
-      /*
-       * Update UI without
-       * reloading the entire page.
-       */
-      setTenants(
-        (current) =>
-          current.map(
-            (item) => {
-              const itemId =
-                item.tenantId ||
-                item.id;
+      await updateDoc(tenantRef, {
+        status: "marked_for_deletion",
+        updatedAt: serverTimestamp(),
+      });
 
-              if (
-                itemId !==
-                tenantId
-              ) {
-                return item;
-              }
+      // Update UI without reloading the entire page
+      setTenants((current) =>
+        current.map((item) => {
+          const itemId =
+            item.tenantId || item.id;
 
-              return {
-                ...item,
+          if (itemId !== tenantId) {
+            return item;
+          }
 
-                status:
-                  "marked_for_deletion",
-              };
-            },
-          ),
+          return {
+            ...item,
+            status: "marked_for_deletion",
+          };
+        }),
       );
     } catch (err) {
       console.error(
@@ -526,13 +393,21 @@ export default function BRSTenantManagement() {
   // LOADING
   // =========================================================
 
-  if (
-    authLoading ||
-    loading
-  ) {
+  if (authLoading || loading) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center bg-[#F7FAFC]">
-        <div className="text-sm text-[#64748B]">
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4F3EF]">
+
+        {/* Grid */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.45]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(6,28,43,0.065) 1px, transparent 1px), linear-gradient(90deg, rgba(6,28,43,0.065) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+          }}
+        />
+
+        <div className="relative z-10 text-sm text-[#64748B]">
           Loading organizations...
         </div>
       </div>
@@ -545,11 +420,22 @@ export default function BRSTenantManagement() {
 
   if (!isSuperAdmin) {
     return (
-      <div className="mx-auto max-w-2xl px-6 py-16">
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-700">
-          You do not have permission
-          to manage BRSR
-          organizations.
+      <div className="relative min-h-screen overflow-hidden bg-[#F4F3EF] px-6 py-16">
+
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.42]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(6,28,43,0.065) 1px, transparent 1px), linear-gradient(90deg, rgba(6,28,43,0.065) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+          }}
+        />
+
+        <div className="relative z-10 mx-auto max-w-2xl">
+          <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-700">
+            You do not have permission to manage BRSR
+            organizations.
+          </div>
         </div>
       </div>
     );
@@ -560,9 +446,59 @@ export default function BRSTenantManagement() {
   // =========================================================
 
   return (
-    <div className="min-h-screen bg-[#F7FAFC] px-6 py-10">
+    <div className="relative min-h-screen overflow-hidden bg-[#F4F3EF] px-5 py-10 sm:px-6 lg:px-8">
 
-      <div className="mx-auto max-w-7xl">
+      {/* =====================================================
+          PAGE BACKGROUND
+      ===================================================== */}
+
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+
+        {/* Visible technical grid */}
+        <div
+          className="absolute inset-0 opacity-[0.48]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(6,28,43,0.065) 1px, transparent 1px), linear-gradient(90deg, rgba(6,28,43,0.065) 1px, transparent 1px)",
+            backgroundSize: "56px 56px",
+          }}
+        />
+
+        {/* Secondary grid */}
+        <div
+          className="absolute inset-0 opacity-[0.18]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(53,166,216,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(53,166,216,0.10) 1px, transparent 1px)",
+            backgroundSize: "112px 112px",
+          }}
+        />
+
+        {/* =================================================
+            TOP RIGHT RINGS
+        ================================================= */}
+
+        <div className="absolute -right-[210px] -top-[210px] h-[570px] w-[570px] rounded-full border border-[#B9DCEB]/70" />
+
+        <div className="absolute -right-[145px] -top-[145px] h-[440px] w-[440px] rounded-full border-[24px] border-[#DCEEF4]/75" />
+
+        <div className="absolute -right-[90px] -top-[90px] h-[330px] w-[330px] rounded-full border border-[#C5E3EE]/80" />
+
+        {/* =================================================
+            BOTTOM LEFT RINGS
+        ================================================= */}
+
+        <div className="absolute -bottom-[280px] -left-[250px] h-[600px] w-[600px] rounded-full border border-[#C5E3EE]/65" />
+
+        <div className="absolute -bottom-[220px] -left-[190px] h-[460px] w-[460px] rounded-full border-[22px] border-[#E1F0F5]/85" />
+
+      </div>
+
+      {/* =====================================================
+          MAIN CONTENT
+      ===================================================== */}
+
+      <div className="relative z-10 mx-auto max-w-7xl">
 
         {/* =================================================
             HEADER
@@ -570,33 +506,50 @@ export default function BRSTenantManagement() {
 
         <div className="mb-10 text-center">
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#D8EAF4] bg-white px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#3C9AC7] shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#C8DDE7] bg-white px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#319BCB] shadow-[0_3px_12px_rgba(6,28,43,0.06)]">
 
-            <span className="h-1.5 w-1.5 rounded-full bg-[#3C9AC7]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-[#35A6D8]" />
 
             BRSR Platform
 
           </div>
 
-          <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#071C2C]">
+          <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#061C2B] sm:text-5xl">
 
             Manage your{" "}
 
-            <span className="text-[#3C9AC7]">
+            <span className="text-[#319BCB]">
               organizations.
             </span>
 
           </h1>
 
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#64748B]">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-[#647D8C]">
 
             Create and manage organizations
             for BRSR reporting.
 
           </p>
 
-        </div>
+          {/* Small feature pills */}
 
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+
+            <span className="rounded-full border border-[#D2E5ED] bg-[#F5FAFC] px-3 py-1.5 text-[10px] font-medium text-[#397A9B]">
+              Structured reporting
+            </span>
+
+            <span className="rounded-full border border-[#D2E5ED] bg-[#F5FAFC] px-3 py-1.5 text-[10px] font-medium text-[#397A9B]">
+              Secure workspace
+            </span>
+
+            <span className="rounded-full border border-[#D2E5ED] bg-[#F5FAFC] px-3 py-1.5 text-[10px] font-medium text-[#397A9B]">
+              Organization management
+            </span>
+
+          </div>
+
+        </div>
 
         {/* =================================================
             ERROR
@@ -604,26 +557,23 @@ export default function BRSTenantManagement() {
 
         {error && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-
             {error}
-
           </div>
         )}
-
 
         {/* =================================================
             CREATE ORGANIZATION
         ================================================= */}
 
-        <div className="mb-10 overflow-hidden rounded-2xl border border-[#CFE3EF] bg-white shadow-[0_10px_30px_rgba(25,118,160,0.06)]">
+        <div className="mb-10 overflow-hidden rounded-2xl border border-[#C9DDE7] bg-white shadow-[0_12px_35px_rgba(6,28,43,0.07)]">
 
-          {/* Header */}
+          {/* Create header */}
 
-          <div className="border-b border-[#E3EEF4] bg-[#F5FAFD] px-7 py-6">
+          <div className="border-b border-[#DCE8EE] bg-[#EDF7FA] px-7 py-6">
 
             <div className="flex items-start gap-4">
 
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E4F3FA] text-[#3C9AC7]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#C5E2EC] bg-white text-[#319BCB] shadow-sm">
 
                 <span className="text-2xl font-light">
                   +
@@ -633,23 +583,17 @@ export default function BRSTenantManagement() {
 
               <div>
 
-                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#3C9AC7]">
-
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#319BCB]">
                   Start Here
-
                 </p>
 
-                <h2 className="mt-1 text-xl font-bold text-[#071C2C]">
-
+                <h2 className="mt-1 text-xl font-bold text-[#061C2B]">
                   Create a new organization
-
                 </h2>
 
-                <p className="mt-1 text-sm text-[#64748B]">
-
+                <p className="mt-1 text-sm text-[#647D8C]">
                   Create an organization and
                   assign its initial App Admin.
-
                 </p>
 
               </div>
@@ -658,8 +602,7 @@ export default function BRSTenantManagement() {
 
           </div>
 
-
-          {/* Form */}
+          {/* Create form */}
 
           <div className="px-7 py-7">
 
@@ -686,11 +629,10 @@ export default function BRSTenantManagement() {
                     )
                   }
                   placeholder="Enter organization name"
-                  className="mt-2 w-full rounded-xl border border-[#CFE3EF] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#3C9AC7] focus:ring-2 focus:ring-[#3C9AC7]/10"
+                  className="mt-2 w-full rounded-xl border border-[#C9DDE7] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#319BCB] focus:ring-2 focus:ring-[#319BCB]/10"
                 />
 
               </div>
-
 
               {/* Organization URL */}
 
@@ -719,11 +661,10 @@ export default function BRSTenantManagement() {
                     )
                   }
                   placeholder="https://example.com"
-                  className="mt-2 w-full rounded-xl border border-[#CFE3EF] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#3C9AC7] focus:ring-2 focus:ring-[#3C9AC7]/10"
+                  className="mt-2 w-full rounded-xl border border-[#C9DDE7] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#319BCB] focus:ring-2 focus:ring-[#319BCB]/10"
                 />
 
               </div>
-
 
               {/* App Admin Name */}
 
@@ -733,9 +674,7 @@ export default function BRSTenantManagement() {
                   htmlFor="app-admin-name"
                   className="block text-sm font-semibold text-[#183247]"
                 >
-
                   Initial App Admin Name
-
                 </label>
 
                 <input
@@ -748,11 +687,10 @@ export default function BRSTenantManagement() {
                     )
                   }
                   placeholder="Enter App Admin name"
-                  className="mt-2 w-full rounded-xl border border-[#CFE3EF] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#3C9AC7] focus:ring-2 focus:ring-[#3C9AC7]/10"
+                  className="mt-2 w-full rounded-xl border border-[#C9DDE7] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#319BCB] focus:ring-2 focus:ring-[#319BCB]/10"
                 />
 
               </div>
-
 
               {/* App Admin Email */}
 
@@ -762,9 +700,7 @@ export default function BRSTenantManagement() {
                   htmlFor="app-admin-email"
                   className="block text-sm font-semibold text-[#183247]"
                 >
-
                   Initial App Admin Email
-
                 </label>
 
                 <input
@@ -777,35 +713,27 @@ export default function BRSTenantManagement() {
                     )
                   }
                   placeholder="admin@example.com"
-                  className="mt-2 w-full rounded-xl border border-[#CFE3EF] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#3C9AC7] focus:ring-2 focus:ring-[#3C9AC7]/10"
+                  className="mt-2 w-full rounded-xl border border-[#C9DDE7] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#319BCB] focus:ring-2 focus:ring-[#319BCB]/10"
                 />
 
               </div>
 
             </div>
 
-
-            {/* Create */}
-
             <button
               type="button"
-              onClick={
-                createTenant
-              }
+              onClick={createTenant}
               disabled={creating}
-              className="mt-7 rounded-xl bg-[#082337] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#0D3048] disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-7 rounded-xl bg-[#061C2B] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_18px_rgba(6,28,43,0.14)] transition hover:bg-[#0D3048] hover:shadow-[0_10px_22px_rgba(6,28,43,0.18)] disabled:cursor-not-allowed disabled:opacity-50"
             >
-
               {creating
                 ? "Creating Organization..."
                 : "Create Organization"}
-
             </button>
 
           </div>
 
         </div>
-
 
         {/* =================================================
             BRSR ORGANIZATIONS
@@ -817,7 +745,7 @@ export default function BRSTenantManagement() {
 
           <div className="mb-5 flex items-center gap-3">
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E4F3FA] text-[#3C9AC7]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#C9E3EC] bg-[#E8F5F9] text-[#319BCB]">
 
               <span className="text-lg">
                 ▦
@@ -827,23 +755,18 @@ export default function BRSTenantManagement() {
 
             <div>
 
-              <h2 className="text-xl font-bold text-[#071C2C]">
-
+              <h2 className="text-xl font-bold text-[#061C2B]">
                 BRSR Organizations
-
               </h2>
 
-              <p className="mt-1 text-sm text-[#64748B]">
-
+              <p className="mt-1 text-sm text-[#647D8C]">
                 Manage organizations registered
                 on the BRSR platform.
-
               </p>
 
             </div>
 
           </div>
-
 
           {/* =================================================
               EMPTY STATE
@@ -851,25 +774,19 @@ export default function BRSTenantManagement() {
 
           {tenants.length === 0 ? (
 
-            <div className="rounded-2xl border border-[#D6E7F0] bg-white p-10 text-center shadow-sm">
+            <div className="rounded-2xl border border-[#C9DDE7] bg-white p-10 text-center shadow-[0_8px_25px_rgba(6,28,43,0.05)]">
 
-              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#E4F3FA] text-[#3C9AC7]">
-
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-[#C9E3EC] bg-[#E8F5F9] text-[#319BCB]">
                 ▦
-
               </div>
 
-              <h3 className="mt-4 font-semibold text-[#071C2C]">
-
+              <h3 className="mt-4 font-semibold text-[#061C2B]">
                 No BRSR organizations found
-
               </h3>
 
-              <p className="mt-2 text-sm text-[#64748B]">
-
+              <p className="mt-2 text-sm text-[#647D8C]">
                 Create your first organization
                 above.
-
               </p>
 
             </div>
@@ -880,13 +797,11 @@ export default function BRSTenantManagement() {
                ORGANIZATION LIST
             ================================================= */
 
-            <div className="overflow-hidden rounded-2xl border border-[#D6E7F0] bg-white shadow-[0_4px_18px_rgba(15,70,100,0.05)]">
+            <div className="overflow-hidden rounded-2xl border border-[#C9DDE7] bg-white shadow-[0_8px_28px_rgba(6,28,43,0.06)]">
 
-              {/* =================================================
-                  TABLE HEADER
-              ================================================= */}
+              {/* Table Header */}
 
-              <div className="hidden grid-cols-[1.4fr_1.7fr_1.4fr_1fr_1.1fr_100px] gap-4 border-b border-[#DCE7EE] bg-[#F5FAFD] px-6 py-4 text-xs font-semibold uppercase tracking-wide text-[#64748B] lg:grid">
+              <div className="hidden grid-cols-[1.4fr_1.7fr_1.4fr_1fr_1.1fr_100px] gap-4 border-b border-[#DCE7EE] bg-[#EDF7FA] px-6 py-4 text-xs font-semibold uppercase tracking-wide text-[#587688] lg:grid">
 
                 <div>
                   Organization
@@ -914,223 +829,309 @@ export default function BRSTenantManagement() {
 
               </div>
 
+              {/* Organization Rows */}
 
-              {/* =================================================
-                  ORGANIZATION ROWS
-              ================================================= */}
+              {tenants.map((tenant) => {
 
-              {tenants.map(
-                (tenant) => {
+                const tenantId =
+                  tenant.tenantId ||
+                  tenant.id;
 
-                  const tenantId =
-                    tenant.tenantId ||
-                    tenant.id;
+                const isEditing =
+                  editingTenantId ===
+                  tenantId;
 
-                  const isEditing =
-                    editingTenantId ===
-                    tenantId;
+                return (
+                  <div
+                    key={tenant.id}
+                    className="border-b border-[#E1EBEF] last:border-b-0"
+                  >
 
-                  return (
-                    <div
-                      key={tenant.id}
-                      className="border-b border-[#E5EDF2] last:border-b-0"
-                    >
+                    {/* Main Row */}
 
-                      {/* =================================================
-                          MAIN ROW
-                      ================================================= */}
+                    <div className="grid gap-4 px-6 py-5 lg:grid-cols-[1.4fr_1.7fr_1.4fr_1fr_1.1fr_100px] lg:items-center">
 
-                      <div className="grid gap-4 px-6 py-5 lg:grid-cols-[1.4fr_1.7fr_1.4fr_1fr_1.1fr_100px] lg:items-center">
+                      {/* Organization */}
 
-                        {/* Organization */}
+                      <div>
 
-                        <div>
-
-                          <div className="font-semibold text-[#071C2C]">
-
-                            {tenant.tenantName ||
-                              "Unnamed Organization"}
-
-                          </div>
-
-                          <div className="mt-1 text-xs text-[#94A3B8] lg:hidden">
-
-                            Organization
-
-                          </div>
-
+                        <div className="font-semibold text-[#061C2B]">
+                          {tenant.tenantName ||
+                            "Unnamed Organization"}
                         </div>
 
-
-                        {/* Tenant ID */}
-
-                        <div>
-
-                          <div className="break-all font-mono text-xs text-[#78909C]">
-
-                            {tenantId}
-
-                          </div>
-
+                        <div className="mt-1 text-xs text-[#94A3B8] lg:hidden">
+                          Organization
                         </div>
 
+                      </div>
 
-                        {/* URL */}
+                      {/* Tenant ID */}
 
-                        <div>
+                      <div>
 
-                          {tenant.tenantUrl ? (
-
-                            <span className="break-all text-sm text-[#39708D]">
-
-                              {tenant.tenantUrl}
-
-                            </span>
-
-                          ) : (
-
-                            <span className="text-sm text-[#94A3B8]">
-                              —
-                            </span>
-
-                          )}
-
+                        <div className="break-all font-mono text-xs text-[#78909C]">
+                          {tenantId}
                         </div>
 
+                      </div>
 
-                        {/* Applications */}
+                      {/* URL */}
 
-                        <div className="flex flex-wrap gap-2">
+                      <div>
 
-                          {tenant.applications
-                            ?.brsr && (
+                        {tenant.tenantUrl ? (
 
-                              <span className="rounded-md border border-[#8AC59D] bg-[#F6FCF8] px-2.5 py-1 text-xs font-medium text-[#23834B]">
-
-                                BRSR
-
-                              </span>
-
-                            )}
-
-                          {tenant.applications
-                            ?.energyAudit && (
-
-                              <span className="rounded-md border border-[#8AC59D] bg-[#F6FCF8] px-2.5 py-1 text-xs font-medium text-[#23834B]">
-
-                                Energy Audit
-
-                              </span>
-
-                            )}
-
-                          {!tenant
-                            .applications
-                            ?.brsr &&
-                            !tenant
-                              .applications
-                              ?.energyAudit && (
-
-                              <span className="text-sm text-[#94A3B8]">
-                                —
-                              </span>
-
-                            )}
-
-                        </div>
-
-
-                        {/* Status */}
-
-                        <div>
-
-                          <span
-                            className={
-                              tenant.status ===
-                                "marked_for_deletion"
-                                ? "inline-flex rounded-full border border-[#F6C28B] bg-[#FFF8EF] px-3 py-1 text-xs font-semibold text-[#D97706]"
-                                : "inline-flex rounded-full border border-[#CDE8D8] bg-[#F0FAF4] px-3 py-1 text-xs font-semibold text-[#23834B]"
-                            }
-                          >
-
-                            {tenant.status ||
-                              "active"}
-
+                          <span className="break-all text-sm text-[#39708D]">
+                            {tenant.tenantUrl}
                           </span>
 
+                        ) : (
+
+                          <span className="text-sm text-[#94A3B8]">
+                            —
+                          </span>
+
+                        )}
+
+                      </div>
+
+                      {/* Applications */}
+
+                      <div className="flex flex-wrap gap-2">
+
+                        {tenant.applications
+                          ?.brsr && (
+
+                          <span className="rounded-md border border-[#8AC59D] bg-[#F6FCF8] px-2.5 py-1 text-xs font-medium text-[#23834B]">
+                            BRSR
+                          </span>
+
+                        )}
+
+                        {tenant.applications
+                          ?.energyAudit && (
+
+                          <span className="rounded-md border border-[#8AC59D] bg-[#F6FCF8] px-2.5 py-1 text-xs font-medium text-[#23834B]">
+                            Energy Audit
+                          </span>
+
+                        )}
+
+                        {!tenant.applications
+                          ?.brsr &&
+                          !tenant.applications
+                            ?.energyAudit && (
+
+                          <span className="text-sm text-[#94A3B8]">
+                            —
+                          </span>
+
+                        )}
+
+                      </div>
+
+                      {/* Status */}
+
+                      <div>
+
+                        <span
+                          className={
+                            tenant.status ===
+                            "marked_for_deletion"
+                              ? "inline-flex rounded-full border border-[#F6C28B] bg-[#FFF8EF] px-3 py-1 text-xs font-semibold text-[#D97706]"
+                              : "inline-flex rounded-full border border-[#CDE8D8] bg-[#F0FAF4] px-3 py-1 text-xs font-semibold text-[#23834B]"
+                          }
+                        >
+                          {tenant.status ||
+                            "active"}
+                        </span>
+
+                      </div>
+
+                      {/* Manage */}
+
+                      <div className="flex items-center justify-start gap-2 lg:justify-end">
+
+                        {/* EDIT */}
+
+                        <button
+                          type="button"
+                          title={
+                            isEditing
+                              ? "Close edit"
+                              : "Edit organization"
+                          }
+                          onClick={() => {
+                            if (isEditing) {
+                              closeTenantEdit();
+                            } else {
+                              openTenantEdit(
+                                tenant,
+                              );
+                            }
+                          }}
+                          className={
+                            isEditing
+                              ? "flex h-9 w-9 items-center justify-center rounded-lg border border-[#319BCB] bg-[#EAF6FB] text-[#319BCB] transition"
+                              : "flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#64748B] transition hover:border-[#319BCB] hover:bg-[#F4FBFE] hover:text-[#319BCB]"
+                          }
+                        >
+                          {isEditing ? (
+                            <X size={17} />
+                          ) : (
+                            <Pencil size={16} />
+                          )}
+                        </button>
+
+                        {/* DELETE */}
+
+                        <button
+                          type="button"
+                          title="Delete tenant"
+                          onClick={() =>
+                            deleteTenant(
+                              tenant,
+                            )
+                          }
+                          disabled={
+                            tenant.status ===
+                            "marked_for_deletion"
+                          }
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#F1B8B8] bg-white text-[#D33A3A] transition hover:bg-[#FFF7F7] disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+
+                      </div>
+
+                    </div>
+
+                    {/* =================================================
+                        INLINE EDIT SECTION
+                    ================================================= */}
+
+                    {isEditing && (
+
+                      <div className="border-t border-[#DCE7EE] bg-[#F3F9FB] px-6 py-6">
+
+                        <div className="mb-5">
+
+                          <h3 className="text-base font-bold text-[#061C2B]">
+                            Edit Organization
+                          </h3>
+
+                          <p className="mt-1 text-sm text-[#647D8C]">
+                            Update the organization
+                            information below.
+                          </p>
+
                         </div>
 
+                        <div className="grid gap-5 md:grid-cols-2">
 
-                        {/* Manage */}
+                          {/* Name */}
 
-                        <div className="flex items-center justify-start gap-2 lg:justify-end">
+                          <div>
 
-                          {/* EDIT */}
+                            <label
+                              htmlFor={`edit-name-${tenantId}`}
+                              className="block text-sm font-semibold text-[#183247]"
+                            >
+                              Organization Name
+                            </label>
 
-                          <button
-                            type="button"
-                            title={
-                              isEditing
-                                ? "Close edit"
-                                : "Edit organization"
-                            }
-                            onClick={() => {
-
-                              if (
-                                isEditing
-                              ) {
-
-                                closeTenantEdit();
-
-                              } else {
-
-                                openTenantEdit(
-                                  tenant,
-                                );
-
+                            <input
+                              id={`edit-name-${tenantId}`}
+                              type="text"
+                              value={
+                                editTenantName
                               }
+                              onChange={(
+                                event,
+                              ) =>
+                                setEditTenantName(
+                                  event.target
+                                    .value,
+                                )
+                              }
+                              className="mt-2 w-full rounded-xl border border-[#C9DDE7] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#319BCB] focus:ring-2 focus:ring-[#319BCB]/10"
+                            />
 
-                            }}
-                            className={
-                              isEditing
-                                ? "flex h-9 w-9 items-center justify-center rounded-lg border border-[#3C9AC7] bg-[#EAF6FB] text-[#3C9AC7] transition"
-                                : "flex h-9 w-9 items-center justify-center rounded-lg border border-[#CBD5E1] bg-white text-[#64748B] transition hover:border-[#3C9AC7] hover:bg-[#F4FBFE] hover:text-[#3C9AC7]"
-                            }
-                          >
+                          </div>
 
-                            {isEditing ? (
-                              <X
-                                size={17}
-                              />
-                            ) : (
-                              <Pencil
-                                size={16}
-                              />
-                            )}
+                          {/* URL */}
 
-                          </button>
+                          <div>
 
+                            <label
+                              htmlFor={`edit-url-${tenantId}`}
+                              className="block text-sm font-semibold text-[#183247]"
+                            >
+                              Organization URL
+                            </label>
 
-                          {/* DELETE */}
+                            <input
+                              id={`edit-url-${tenantId}`}
+                              type="text"
+                              value={
+                                editTenantUrl
+                              }
+                              onChange={(
+                                event,
+                              ) =>
+                                setEditTenantUrl(
+                                  event.target
+                                    .value,
+                                )
+                              }
+                              placeholder="https://example.com"
+                              className="mt-2 w-full rounded-xl border border-[#C9DDE7] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#319BCB] focus:ring-2 focus:ring-[#319BCB]/10"
+                            />
+
+                          </div>
+
+                        </div>
+
+                        {/* Save / Cancel */}
+
+                        <div className="mt-5 flex gap-3">
 
                           <button
                             type="button"
-                            title="Delete tenant"
                             onClick={() =>
-                              deleteTenant(
+                              saveTenantChanges(
                                 tenant,
                               )
                             }
                             disabled={
-                              tenant.status ===
-                              "marked_for_deletion"
+                              savingTenant
                             }
-                            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#F1B8B8] bg-white text-[#D33A3A] transition hover:bg-[#FFF7F7] disabled:cursor-not-allowed disabled:opacity-40"
+                            className="inline-flex items-center gap-2 rounded-lg bg-[#061C2B] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0D3048] disabled:cursor-not-allowed disabled:opacity-50"
                           >
 
-                            <Trash2
-                              size={16}
-                            />
+                            <Save size={16} />
+
+                            {savingTenant
+                              ? "Saving..."
+                              : "Save Changes"}
+
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={
+                              closeTenantEdit
+                            }
+                            disabled={
+                              savingTenant
+                            }
+                            className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-5 py-2.5 text-sm font-semibold text-[#475569] transition hover:bg-[#F8FAFC]"
+                          >
+
+                            <X size={16} />
+
+                            Cancel
 
                           </button>
 
@@ -1138,163 +1139,11 @@ export default function BRSTenantManagement() {
 
                       </div>
 
+                    )}
 
-                      {/* =================================================
-                          INLINE EDIT SECTION
-                      ================================================= */}
-
-                      {isEditing && (
-
-                        <div className="border-t border-[#DCE7EE] bg-[#F7FBFD] px-6 py-6">
-
-                          <div className="mb-5">
-
-                            <h3 className="text-base font-bold text-[#071C2C]">
-
-                              Edit Organization
-
-                            </h3>
-
-                            <p className="mt-1 text-sm text-[#64748B]">
-
-                              Update the organization
-                              information below.
-
-                            </p>
-
-                          </div>
-
-
-                          <div className="grid gap-5 md:grid-cols-2">
-
-                            {/* Name */}
-
-                            <div>
-
-                              <label
-                                htmlFor={`edit-name-${tenantId}`}
-                                className="block text-sm font-semibold text-[#183247]"
-                              >
-
-                                Organization Name
-
-                              </label>
-
-                              <input
-                                id={`edit-name-${tenantId}`}
-                                type="text"
-                                value={
-                                  editTenantName
-                                }
-                                onChange={(
-                                  event,
-                                ) =>
-                                  setEditTenantName(
-                                    event
-                                      .target
-                                      .value,
-                                  )
-                                }
-                                className="mt-2 w-full rounded-xl border border-[#CFE3EF] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#3C9AC7] focus:ring-2 focus:ring-[#3C9AC7]/10"
-                              />
-
-                            </div>
-
-
-                            {/* URL */}
-
-                            <div>
-
-                              <label
-                                htmlFor={`edit-url-${tenantId}`}
-                                className="block text-sm font-semibold text-[#183247]"
-                              >
-
-                                Organization URL
-
-                              </label>
-
-                              <input
-                                id={`edit-url-${tenantId}`}
-                                type="text"
-                                value={
-                                  editTenantUrl
-                                }
-                                onChange={(
-                                  event,
-                                ) =>
-                                  setEditTenantUrl(
-                                    event
-                                      .target
-                                      .value,
-                                  )
-                                }
-                                placeholder="https://example.com"
-                                className="mt-2 w-full rounded-xl border border-[#CFE3EF] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#3C9AC7] focus:ring-2 focus:ring-[#3C9AC7]/10"
-                              />
-
-                            </div>
-
-                          </div>
-
-
-                          {/* Save / Cancel */}
-
-                          <div className="mt-5 flex gap-3">
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                saveTenantChanges(
-                                  tenant,
-                                )
-                              }
-                              disabled={
-                                savingTenant
-                              }
-                              className="inline-flex items-center gap-2 rounded-lg bg-[#082337] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0D3048] disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-
-                              <Save
-                                size={16}
-                              />
-
-                              {savingTenant
-                                ? "Saving..."
-                                : "Save Changes"}
-
-                            </button>
-
-
-                            <button
-                              type="button"
-                              onClick={
-                                closeTenantEdit
-                              }
-                              disabled={
-                                savingTenant
-                              }
-                              className="inline-flex items-center gap-2 rounded-lg border border-[#CBD5E1] bg-white px-5 py-2.5 text-sm font-semibold text-[#475569] transition hover:bg-[#F8FAFC]"
-                            >
-
-                              <X
-                                size={16}
-                              />
-
-                              Cancel
-
-                            </button>
-
-                          </div>
-
-                        </div>
-
-                      )}
-
-                    </div>
-                  );
-                },
-              )}
+                  </div>
+                );
+              })}
 
             </div>
 

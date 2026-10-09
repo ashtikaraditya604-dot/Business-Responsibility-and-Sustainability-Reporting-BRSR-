@@ -7,6 +7,7 @@ import {
   Download,
   LogOut,
   Menu,
+  Plus,
   Printer,
   Users,
   X,
@@ -16,8 +17,19 @@ import { ThemeToggle } from "./ThemeToggle";
 import { useBookmarks } from "@/lib/bookmarks";
 import { OmneVuLogo } from "./OmneVuLogo";
 import { SearchDialog } from "./SearchDialog";
-import { PRINCIPLES } from "@/data/report";
+import { PRINCIPLES, report } from "@/data/report";
 import { useAuth } from "@/context/AuthContext";
+
+import { useBRSRData } from "@/context/BRSRDataContext";
+import { exportBRSRPdf } from "@/utils/exportBRSRPdf";
+
+import { generalDisclosureGroups } from "@/data/generalDisclosures";
+
+import {
+  governanceDisclosures,
+} from "@/data/managementProcess";
+
+import { allPrincipleContent } from "@/data/principles";
 
 const navLinks = [
   { to: "/brsr/assurance", label: "Assurance" },
@@ -26,12 +38,13 @@ const navLinks = [
 ];
 
 const navBase =
-  "whitespace-nowrap rounded-full px-3.5 py-2 text-[0.95rem] font-medium transition-colors hover:bg-surface-elevated hover:text-foreground";
+  "whitespace-nowrap rounded-full px-2.5 py-2 text-[0.88rem] font-medium transition-colors hover:bg-surface-elevated hover:text-foreground xl:px-3 xl:text-[0.9rem]";
 
 const navActive = "bg-surface-subtle text-foreground";
 
 export function SiteHeader() {
   const navigate = useNavigate();
+  const { data, identity } = useBRSRData();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [principlesOpen, setPrinciplesOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -146,7 +159,7 @@ export function SiteHeader() {
           </aside>
         </>
       ) : null}
-      <div className="mx-auto flex max-w-[90rem] items-center gap-5 px-4 py-3.5 pr-10 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full min-w-0 items-center gap-3 px-4 py-3.5 sm:px-6 lg:px-7">
         {/* SuperAdmin sidebar toggle */}
         {isSuperAdmin ? (
           <button
@@ -175,7 +188,7 @@ export function SiteHeader() {
           search={(prev) => ({
             reportId: prev.reportId,
           })}
-          className="flex min-w-0 items-center gap-3.5 text-foreground"
+          className="flex shrink-0 items-center gap-3 text-foreground"
         >
           <OmneVuLogo size={34} />
 
@@ -184,14 +197,26 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <div className="ml-auto flex min-w-0 items-center gap-1">
+        <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1">
           {/* Full report navigation - only when a report is open */}
           {isReportOpen ? (
             <>
               <nav
-                aria-label="Primary"
-                className="hidden shrink-0 items-center gap-1 lg:flex"
-              >
+  aria-label="Primary"
+  className="hidden min-w-0 flex-1 items-center justify-end gap-0.5 overflow-visible lg:flex xl:gap-1"
+>
+                <Link
+                  to="/brsr/create-report"
+                  className={navBase}
+                  activeProps={{ className: navActive }}
+                  inactiveProps={{ className: "text-muted-foreground" }}
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Plus className="size-4" />
+                    Reports
+                  </span>
+                </Link>
+
                 <Link
                   to="/brsr"
                   search={(prev) => ({
@@ -261,7 +286,7 @@ export function SiteHeader() {
                   </button>
 
                   {principlesOpen ? (
-                    <div className="absolute right-0 top-full w-[36rem] pt-3">
+                    <div className="absolute right-0 top-full z-50 w-[36rem] pt-3">
                       <div className="grid grid-cols-2 gap-1 rounded-xl border border-border-strong bg-surface p-2 shadow-2xl">
                         {PRINCIPLES.map((p) => (
                           <Link
@@ -318,7 +343,7 @@ export function SiteHeader() {
               </nav>
 
               {/* Search */}
-              <div className="shrink-0">
+              <div className="w-auto shrink-0">
                 <SearchDialog />
               </div>
 
@@ -329,7 +354,7 @@ export function SiteHeader() {
                   reportId: prev.reportId,
                 })}
                 aria-label={`Saved disclosures (${bookmarks.length})`}
-                className="relative hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
+                className="relative hidden h-9 items-center gap-1.5 rounded-full border border-border px-2.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
               >
                 <Bookmark
                   aria-hidden="true"
@@ -358,7 +383,7 @@ export function SiteHeader() {
                     reportId: prev.reportId,
                   })}
                   aria-label="Downloads and data exports"
-                  className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
+                  className="hidden h-9 items-center gap-1.5 rounded-full border border-border px-2.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
                 >
                   <Download
                     aria-hidden="true"
@@ -369,29 +394,51 @@ export function SiteHeader() {
               </div>
 
               {/* Print */}
-              <button
-                type="button"
-                onClick={async () => {
-                  await navigate({
-                    to: "/brsr/executive-summary",
-                    search: {
-                      reportId: reportId || undefined,
-                    },
-                  });
+              {/* Print */}
+<button
+  type="button"
+  onClick={() => {
+  const disclosures = [
+    ...generalDisclosureGroups.flatMap(
+      (group) => group.disclosures,
+    ),
 
-                  setTimeout(() => {
-                    window.print();
-                  }, 300);
-                }}
-                aria-label="Print complete BRSR report"
-                className="hidden h-9 items-center gap-2 rounded-full border border-border px-3.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
-              >
-                <Printer
-                  aria-hidden="true"
-                  className="size-4"
-                />
-                Print
-              </button>
+    ...governanceDisclosures,
+
+    ...allPrincipleContent.flatMap(
+      (principle) => [
+        ...principle.essential,
+        ...principle.leadership,
+      ],
+    ),
+  ];
+
+  if (!identity) {
+    console.error("No active BRSR report selected.");
+    return;
+  }
+
+  void exportBRSRPdf({
+    disclosures,
+    data,
+    tenantId: identity.tenantId,
+    reportId: identity.reportId,
+    contextLabel: "BRSR Report",
+    companyName:
+  sessionStorage.getItem("activeTenantName") ||
+  report.brand,
+    reportingPeriod: report.reportingYearLabel,
+  });
+}}
+  aria-label="Download complete BRSR report as PDF"
+  className="hidden h-9 items-center gap-1.5 rounded-full border border-border px-2.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
+>
+  <Printer
+    aria-hidden="true"
+    className="size-4"
+  />
+  Print
+</button>
 
               {/* Mobile menu button */}
               <button
@@ -422,7 +469,7 @@ export function SiteHeader() {
 
           {/* User icon - always visible when logged in */}
           {user ? (
-            <div className="relative hidden md:block">
+            <div className="relative hidden shrink-0 md:block">
               <button
                 type="button"
                 onClick={() =>

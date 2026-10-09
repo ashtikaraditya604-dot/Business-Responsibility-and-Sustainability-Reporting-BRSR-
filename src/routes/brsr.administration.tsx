@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
   CheckCircle2,
   ClipboardList,
@@ -174,11 +175,11 @@ function AdministrationPage() {
         current.map((user) =>
           user.id === editingUser.id
             ? {
-              ...user,
-              name: trimmedName,
-              email: trimmedEmail,
-              role,
-            }
+                ...user,
+                name: trimmedName,
+                email: trimmedEmail,
+                role,
+              }
             : user,
         ),
       );
@@ -250,16 +251,16 @@ function AdministrationPage() {
     return (
       <div className="min-h-screen bg-[#F8FAFC] px-5 py-12 text-[#0B1F2A] sm:px-6">
         <div className="mx-auto max-w-3xl">
-          <div className="rounded-2xl border border-[#D8E4EA] bg-white p-8 shadow-[0_12px_35px_rgba(11,31,42,0.05)]">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-[#EDF6FA]">
-              <ShieldCheck className="size-5 text-[#438BAF]" />
+          <div className="rounded-2xl border border-[#C9DDE8] bg-white p-8 shadow-[0_18px_50px_rgba(7,27,43,0.07)]">
+            <div className="flex size-11 items-center justify-center rounded-xl bg-[#EAF5FB]">
+              <ShieldCheck className="size-5 text-[#2696CF]" />
             </div>
 
-            <h1 className="mt-5 text-2xl font-bold">
+            <h1 className="mt-5 text-2xl font-bold text-[#071B2B]">
               Access Denied
             </h1>
 
-            <p className="mt-2 text-sm leading-6 text-[#718593]">
+            <p className="mt-2 text-sm leading-6 text-[#718798]">
               You do not have permission to access
               Administration.
             </p>
@@ -270,51 +271,102 @@ function AdministrationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0B1F2A]">
-      {/* Top accent */}
-      <div className="h-1 bg-[#5BA9D6]" />
+    <div className="relative min-h-screen overflow-hidden bg-[#F8FAFC] text-[#071B2B]">
 
-      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8 lg:py-12">
+      {/* =====================================================
+          BACKGROUND
+      ===================================================== */}
 
-        {/* =====================================================
-            PAGE HEADER
-        ===================================================== */}
+      {/* Visible grid pattern */}
+      <div
+        className="pointer-events-none fixed inset-0 z-0 opacity-[0.7]"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(7,34,52,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(7,34,52,0.12) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+        }}
+      />
 
-        <section className="text-center">
+      {/* Soft white layer to keep the grid subtle */}
+      <div className="pointer-events-none fixed inset-0 z-0 bg-white/35" />
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#D5E3EB] bg-white px-4 py-2 shadow-sm">
-            <span className="size-2 rounded-full bg-[#5BA9D6]" />
+      {/* Top-right decorative rings */}
+      <div className="pointer-events-none fixed -right-40 -top-40 z-0 h-[520px] w-[520px] rounded-full border-[55px] border-[#E5F2F8]/80" />
 
-            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#35779D]">
+      <div className="pointer-events-none fixed -right-24 -top-24 z-0 h-[360px] w-[360px] rounded-full border-[34px] border-[#DCEFF7]/70" />
+
+      {/* Bottom-left decorative rings */}
+      <div className="pointer-events-none fixed -bottom-48 -left-48 z-0 h-[520px] w-[520px] rounded-full border-[55px] border-[#E5F2F8]/70" />
+
+      <div className="pointer-events-none fixed -bottom-28 -left-28 z-0 h-[340px] w-[340px] rounded-full border-[30px] border-[#DCEFF7]/60" />
+
+      {/* =====================================================
+          TOP ACCENT
+      ===================================================== */}
+
+      <div className="relative z-10 h-1 bg-[#35A6D8]" />
+
+      {/* =====================================================
+          MAIN CONTENT
+      ===================================================== */}
+
+      
+<main className="relative z-10 mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8 lg:py-12">
+  {/* Back navigation */}
+  <div className="mb-6 flex justify-start">
+    <button
+      type="button"
+      onClick={() => {
+        if (window.history.length > 1) {
+          window.history.back();
+        } else {
+          window.location.assign("/brsr");
+        }
+      }}
+      className="inline-flex items-center gap-2 rounded-lg border border-[#C9DDE8] bg-white px-4 py-2.5 text-sm font-semibold text-[#0B2537] shadow-sm transition-colors hover:bg-[#F0F7FA]"
+    >
+      <ArrowLeft className="size-4" />
+      Back
+    </button>
+  </div>
+
+  {/* PAGE HEADER */}
+  <section className="text-center">
+
+
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#C9DDE8] bg-white px-4 py-2 shadow-[0_3px_12px_rgba(7,27,43,0.06)]">
+            <span className="size-2 rounded-full bg-[#35A6D8]" />
+
+            <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#287AA5]">
               ORGANIZATION ADMINISTRATION
             </span>
           </div>
 
-          <h1 className="mx-auto mt-5 max-w-2xl text-4xl font-extrabold tracking-tight text-[#0B1F2A] sm:text-5xl">
+          <h1 className="mx-auto mt-5 max-w-2xl text-4xl font-extrabold tracking-tight text-[#071B2B] sm:text-5xl">
             Manage your{" "}
-            <span className="text-[#4B9BC5]">
+            <span className="text-[#359BCC]">
               organization users.
             </span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#718593] sm:text-base">
+          <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#6C8799] sm:text-base">
             Add, update and manage the people who have access
             to your organization's BRSR workspace.
           </p>
 
           <div className="mt-6 flex flex-wrap justify-center gap-3">
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6FA] px-3 py-1.5 text-[11px] font-medium text-[#397A9D]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E8F0] bg-[#EDF7FB] px-3 py-1.5 text-[11px] font-medium text-[#327EA4]">
               <Users className="size-3.5" />
               User management
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6FA] px-3 py-1.5 text-[11px] font-medium text-[#397A9D]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E8F0] bg-[#EDF7FB] px-3 py-1.5 text-[11px] font-medium text-[#327EA4]">
               <ShieldCheck className="size-3.5" />
               Controlled access
             </span>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6FA] px-3 py-1.5 text-[11px] font-medium text-[#397A9D]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E8F0] bg-[#EDF7FB] px-3 py-1.5 text-[11px] font-medium text-[#327EA4]">
               <CheckCircle2 className="size-3.5" />
               Organization workspace
             </span>
@@ -328,40 +380,44 @@ function AdministrationPage() {
 
         <section className="mt-9">
 
-          <div className="rounded-2xl border border-[#C9DDE8] bg-white p-6 shadow-[0_12px_35px_rgba(11,31,42,0.05)] sm:p-7">
+          <div className="rounded-2xl border border-[#C7DFEA] bg-white/95 p-6 shadow-[0_18px_50px_rgba(7,27,43,0.07)] backdrop-blur-sm sm:p-7">
 
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
               <div className="flex items-start gap-4">
 
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#E4F2F7]">
-                  <Users className="size-5 text-[#438BAF]" />
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#C8E4EF] bg-[#E8F5FA]">
+                  <Users className="size-5 text-[#2994C6]" />
                 </div>
 
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#438BAF]">
+
+                  <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#3B8AAF]">
                     ORGANIZATION WORKSPACE
                   </p>
 
-                  <h2 className="mt-1 text-xl font-bold text-[#0B1F2A]">
+                  <h2 className="mt-1 text-xl font-bold text-[#071B2B]">
                     {tenantName || "Current Organization"}
                   </h2>
 
-                  <p className="mt-1 text-sm text-[#718593]">
+                  <p className="mt-1 text-sm text-[#718898]">
                     Manage users and access for this BRSR workspace.
                   </p>
+
                 </div>
 
               </div>
 
-              <div className="rounded-xl border border-[#D8E5EB] bg-[#F4F9FB] px-4 py-3 sm:min-w-[250px]">
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#78909C]">
+              <div className="rounded-xl border border-[#D3E5ED] bg-[#F3F9FC] px-4 py-3 sm:min-w-[250px]">
+
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#7894A3]">
                   TENANT ID
                 </p>
 
-                <p className="mt-1 truncate text-xs font-medium text-[#304755]">
+                <p className="mt-1 truncate text-xs font-medium text-[#304B5B]">
                   {tenantId || "Not available"}
                 </p>
+
               </div>
 
             </div>
@@ -376,28 +432,30 @@ function AdministrationPage() {
 
         <section className="mt-7">
 
-          <div className="overflow-hidden rounded-2xl border border-[#C9DDE8] bg-white shadow-[0_12px_35px_rgba(11,31,42,0.05)]">
+          <div className="overflow-hidden rounded-2xl border border-[#C7DFEA] bg-white/95 shadow-[0_18px_50px_rgba(7,27,43,0.07)] backdrop-blur-sm">
 
             {/* Header */}
 
-            <div className="border-b border-[#E4EDF2] bg-[#F4F9FB] px-6 py-5 sm:px-7">
+            <div className="border-b border-[#DDEBF1] bg-[#EDF7FB] px-6 py-5 sm:px-7">
 
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
                 <div className="flex items-center gap-3">
 
-                  <div className="flex size-10 items-center justify-center rounded-lg bg-[#E4F2F7]">
-                    <ClipboardList className="size-4 text-[#438BAF]" />
+                  <div className="flex size-10 items-center justify-center rounded-lg border border-[#C8E3EE] bg-white">
+                    <ClipboardList className="size-4 text-[#2994C6]" />
                   </div>
 
                   <div>
-                    <h2 className="text-lg font-bold text-[#0B1F2A]">
+
+                    <h2 className="text-lg font-bold text-[#071B2B]">
                       User Management
                     </h2>
 
-                    <p className="mt-0.5 text-xs text-[#718593]">
+                    <p className="mt-0.5 text-xs text-[#718898]">
                       Add and manage users in your organization.
                     </p>
+
                   </div>
 
                 </div>
@@ -409,7 +467,7 @@ function AdministrationPage() {
                       ? handleCloseForm
                       : handleOpenAddUser
                   }
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B2537] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#12364D] hover:shadow-md"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#082437] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_7px_18px_rgba(7,27,43,0.15)] transition-all hover:-translate-y-0.5 hover:bg-[#0D3148] hover:shadow-lg"
                 >
                   {showAddUser ? (
                     "Cancel"
@@ -436,32 +494,34 @@ function AdministrationPage() {
             {/* Add / Edit Form */}
 
             {showAddUser && (
-              <div className="border-b border-[#E4EDF2] bg-white px-6 py-6 sm:px-7">
+              <div className="border-b border-[#DDEBF1] bg-white px-6 py-6 sm:px-7">
 
-                <div className="rounded-xl border border-[#D8E5EB] bg-[#F8FBFC] p-5">
+                <div className="rounded-xl border border-[#D4E6ED] bg-[#F7FBFD] p-5">
 
                   <div className="flex items-start gap-3">
 
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-[#E4F2F7]">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-[#C9E3EE] bg-[#E9F6FB]">
                       {editingUser ? (
-                        <Pencil className="size-4 text-[#438BAF]" />
+                        <Pencil className="size-4 text-[#2994C6]" />
                       ) : (
-                        <UserPlus className="size-4 text-[#438BAF]" />
+                        <UserPlus className="size-4 text-[#2994C6]" />
                       )}
                     </div>
 
                     <div>
-                      <h3 className="text-base font-bold text-[#0B1F2A]">
+
+                      <h3 className="text-base font-bold text-[#071B2B]">
                         {editingUser
                           ? "Edit user"
                           : "Add a new user"}
                       </h3>
 
-                      <p className="mt-1 text-xs leading-5 text-[#718593]">
+                      <p className="mt-1 text-xs leading-5 text-[#718898]">
                         {editingUser
                           ? "Update the user's details and access role."
                           : "Add a member to your organization workspace."}
                       </p>
+
                     </div>
 
                   </div>
@@ -471,9 +531,10 @@ function AdministrationPage() {
                     {/* Name */}
 
                     <div>
+
                       <label
                         htmlFor="user-name"
-                        className="text-xs font-semibold text-[#304755]"
+                        className="text-xs font-semibold text-[#304B5B]"
                       >
                         Full Name
                       </label>
@@ -486,22 +547,25 @@ function AdministrationPage() {
                           setName(event.target.value)
                         }
                         placeholder="Enter full name"
-                        className="mt-2 h-11 w-full rounded-lg border border-[#C9DAE3] bg-white px-3.5 text-sm text-[#0B1F2A] outline-none transition placeholder:text-[#9AA9B2] focus:border-[#5BA9D6] focus:ring-2 focus:ring-[#5BA9D6]/15"
+                        className="mt-2 h-11 w-full rounded-lg border border-[#C9DCE6] bg-white px-3.5 text-sm text-[#071B2B] outline-none transition placeholder:text-[#9AAAB4] focus:border-[#35A6D8] focus:ring-2 focus:ring-[#35A6D8]/15"
                       />
+
                     </div>
 
                     {/* Email */}
 
                     <div>
+
                       <label
                         htmlFor="user-email"
-                        className="text-xs font-semibold text-[#304755]"
+                        className="text-xs font-semibold text-[#304B5B]"
                       >
                         Email Address
                       </label>
 
                       <div className="relative mt-2">
-                        <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#78909C]" />
+
+                        <Mail className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#7894A3]" />
 
                         <input
                           id="user-email"
@@ -511,17 +575,20 @@ function AdministrationPage() {
                             setEmail(event.target.value)
                           }
                           placeholder="Enter email address"
-                          className="h-11 w-full rounded-lg border border-[#C9DAE3] bg-white pl-10 pr-3.5 text-sm text-[#0B1F2A] outline-none transition placeholder:text-[#9AA9B2] focus:border-[#5BA9D6] focus:ring-2 focus:ring-[#5BA9D6]/15"
+                          className="h-11 w-full rounded-lg border border-[#C9DCE6] bg-white pl-10 pr-3.5 text-sm text-[#071B2B] outline-none transition placeholder:text-[#9AAAB4] focus:border-[#35A6D8] focus:ring-2 focus:ring-[#35A6D8]/15"
                         />
+
                       </div>
+
                     </div>
 
                     {/* Role */}
 
                     <div>
+
                       <label
                         htmlFor="user-role"
-                        className="text-xs font-semibold text-[#304755]"
+                        className="text-xs font-semibold text-[#304B5B]"
                       >
                         Access Role
                       </label>
@@ -534,7 +601,7 @@ function AdministrationPage() {
                             event.target.value as TenantUserRole,
                           )
                         }
-                        className="mt-2 h-11 w-full rounded-lg border border-[#C9DAE3] bg-white px-3.5 text-sm text-[#0B1F2A] outline-none transition focus:border-[#5BA9D6] focus:ring-2 focus:ring-[#5BA9D6]/15"
+                        className="mt-2 h-11 w-full rounded-lg border border-[#C9DCE6] bg-white px-3.5 text-sm text-[#071B2B] outline-none transition focus:border-[#35A6D8] focus:ring-2 focus:ring-[#35A6D8]/15"
                       >
                         <option value="AppAdmin">
                           App Admin
@@ -548,6 +615,7 @@ function AdministrationPage() {
                           Verifier
                         </option>
                       </select>
+
                     </div>
 
                   </div>
@@ -557,7 +625,7 @@ function AdministrationPage() {
                     <button
                       type="button"
                       onClick={handleCloseForm}
-                      className="rounded-lg border border-[#C9DAE3] bg-white px-5 py-2.5 text-sm font-semibold text-[#45606E] transition-colors hover:bg-[#F4F9FB]"
+                      className="rounded-lg border border-[#C9DCE6] bg-white px-5 py-2.5 text-sm font-semibold text-[#45606E] transition-colors hover:bg-[#F3F9FC]"
                     >
                       Cancel
                     </button>
@@ -572,7 +640,7 @@ function AdministrationPage() {
                       disabled={
                         addingUser || updatingUser
                       }
-                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B2537] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#12364D] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#082437] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#0D3148] disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {editingUser
                         ? updatingUser
@@ -602,17 +670,19 @@ function AdministrationPage() {
               <div className="flex items-end justify-between gap-4">
 
                 <div>
-                  <h3 className="text-base font-bold text-[#0B1F2A]">
+
+                  <h3 className="text-base font-bold text-[#071B2B]">
                     Tenant Users
                   </h3>
 
-                  <p className="mt-1 text-xs text-[#7A8C98]">
+                  <p className="mt-1 text-xs text-[#7A8F9C]">
                     People currently associated with this organization.
                   </p>
+
                 </div>
 
                 {!loadingUsers && users.length > 0 && (
-                  <span className="shrink-0 rounded-full bg-[#EDF6FA] px-3 py-1 text-[11px] font-semibold text-[#397A9D]">
+                  <span className="shrink-0 rounded-full border border-[#D3E8F1] bg-[#EDF7FB] px-3 py-1 text-[11px] font-semibold text-[#327EA4]">
                     {users.length}{" "}
                     {users.length === 1
                       ? "user"
@@ -625,17 +695,17 @@ function AdministrationPage() {
               {/* Loading */}
 
               {loadingUsers ? (
-                <div className="mt-5 rounded-xl border border-[#D8E4EA] bg-[#F8FBFC] px-6 py-10 text-center">
+                <div className="mt-5 rounded-xl border border-[#D4E5EC] bg-[#F8FBFC] px-6 py-10 text-center">
 
-                  <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-[#EDF6FA]">
-                    <Users className="size-5 animate-pulse text-[#4B9BC5]" />
+                  <div className="mx-auto flex size-11 items-center justify-center rounded-xl bg-[#EAF6FB]">
+                    <Users className="size-5 animate-pulse text-[#359BCC]" />
                   </div>
 
-                  <p className="mt-3 text-sm font-medium text-[#304755]">
+                  <p className="mt-3 text-sm font-medium text-[#304B5B]">
                     Loading users...
                   </p>
 
-                  <p className="mt-1 text-xs text-[#8495A0]">
+                  <p className="mt-1 text-xs text-[#8497A2]">
                     Retrieving your organization users.
                   </p>
 
@@ -644,15 +714,15 @@ function AdministrationPage() {
 
                 <div className="mt-5 rounded-xl border border-dashed border-[#C9DDE8] bg-[#F8FBFC] px-6 py-12 text-center">
 
-                  <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-[#EDF6FA]">
-                    <UserPlus className="size-5 text-[#4B9BC5]" />
+                  <div className="mx-auto flex size-12 items-center justify-center rounded-xl bg-[#EAF6FB]">
+                    <UserPlus className="size-5 text-[#359BCC]" />
                   </div>
 
-                  <h4 className="mt-4 text-sm font-bold text-[#0B1F2A]">
+                  <h4 className="mt-4 text-sm font-bold text-[#071B2B]">
                     No users yet
                   </h4>
 
-                  <p className="mx-auto mt-1.5 max-w-sm text-xs leading-5 text-[#7A8C98]">
+                  <p className="mx-auto mt-1.5 max-w-sm text-xs leading-5 text-[#7A8F9C]">
                     Add users to give members of your organization
                     access to the BRSR workspace.
                   </p>
@@ -660,25 +730,30 @@ function AdministrationPage() {
                   <button
                     type="button"
                     onClick={handleOpenAddUser}
-                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#0B2537] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#12364D]"
+                    className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#082437] px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-[#0D3148]"
                   >
                     <Plus className="size-3.5" />
                     Add First User
                   </button>
 
                 </div>
+
               ) : (
 
-                <div className="mt-5 overflow-hidden rounded-xl border border-[#D8E4EA]">
+                <div className="mt-5 overflow-hidden rounded-xl border border-[#D4E5EC]">
 
                   {/* Desktop table header */}
 
-                  <div className="hidden grid-cols-[1.2fr_1.6fr_1fr_0.8fr_0.7fr] border-b border-[#D8E4EA] bg-[#F4F9FB] px-5 py-3.5 text-[11px] font-bold uppercase tracking-wide text-[#607986] md:grid">
+                  <div className="hidden grid-cols-[1.2fr_1.6fr_1fr_0.8fr_0.7fr] border-b border-[#D4E5EC] bg-[#F1F8FB] px-5 py-3.5 text-[11px] font-bold uppercase tracking-wide text-[#607986] md:grid">
 
                     <span>Name</span>
+
                     <span>Email</span>
+
                     <span>Role</span>
+
                     <span>Status</span>
+
                     <span className="text-right">
                       Actions
                     </span>
@@ -689,7 +764,7 @@ function AdministrationPage() {
 
                     <div
                       key={user.id}
-                      className="border-b border-[#E7EEF2] px-5 py-5 last:border-b-0 hover:bg-[#FAFCFD]"
+                      className="border-b border-[#E7EEF2] px-5 py-5 last:border-b-0 hover:bg-[#F9FCFD]"
                     >
 
                       {/* Desktop */}
@@ -697,32 +772,43 @@ function AdministrationPage() {
                       <div className="hidden grid-cols-[1.2fr_1.6fr_1fr_0.8fr_0.7fr] items-center gap-4 md:grid">
 
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-[#0B1F2A]">
+
+                          <p className="truncate text-sm font-semibold text-[#071B2B]">
                             {user.name}
                           </p>
+
                         </div>
 
                         <div className="flex min-w-0 items-center gap-2">
-                          <Mail className="size-3.5 shrink-0 text-[#78909C]" />
+
+                          <Mail className="size-3.5 shrink-0 text-[#7894A3]" />
 
                           <p className="truncate text-sm text-[#526A77]">
                             {user.email}
                           </p>
+
                         </div>
 
                         <div>
-                          <span className="inline-flex rounded-full bg-[#EDF6FA] px-2.5 py-1 text-[11px] font-semibold text-[#397A9D]">
+
+                          <span className="inline-flex rounded-full border border-[#D3E7EF] bg-[#EDF7FB] px-2.5 py-1 text-[11px] font-semibold text-[#327EA4]">
                             {getRoleLabel(user.role)}
                           </span>
+
                         </div>
 
                         <div>
+
                           <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#43815C]">
+
                             <span className="size-1.5 rounded-full bg-[#5DAD78]" />
+
                             <span className="capitalize">
                               {user.status}
                             </span>
+
                           </span>
+
                         </div>
 
                         <div className="flex justify-end gap-2">
@@ -732,7 +818,7 @@ function AdministrationPage() {
                             onClick={() =>
                               startEditingUser(user)
                             }
-                            className="flex size-8 items-center justify-center rounded-lg border border-[#D8E5EB] text-[#438BAF] transition-colors hover:bg-[#EDF6FA]"
+                            className="flex size-8 items-center justify-center rounded-lg border border-[#C9E0EA] text-[#2994C6] transition-colors hover:bg-[#EDF7FB]"
                             title="Edit user"
                           >
                             <Pencil className="size-3.5" />
@@ -763,31 +849,38 @@ function AdministrationPage() {
                         <div className="flex items-start justify-between gap-4">
 
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-[#0B1F2A]">
+
+                            <p className="truncate text-sm font-semibold text-[#071B2B]">
                               {user.name}
                             </p>
 
                             <div className="mt-1 flex items-center gap-2">
-                              <Mail className="size-3.5 shrink-0 text-[#78909C]" />
+
+                              <Mail className="size-3.5 shrink-0 text-[#7894A3]" />
 
                               <p className="truncate text-xs text-[#607986]">
                                 {user.email}
                               </p>
+
                             </div>
+
                           </div>
 
                           <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-[#43815C]">
+
                             <span className="size-1.5 rounded-full bg-[#5DAD78]" />
+
                             <span className="capitalize">
                               {user.status}
                             </span>
+
                           </span>
 
                         </div>
 
                         <div className="mt-4 flex items-center justify-between gap-3">
 
-                          <span className="inline-flex rounded-full bg-[#EDF6FA] px-2.5 py-1 text-[11px] font-semibold text-[#397A9D]">
+                          <span className="inline-flex rounded-full border border-[#D3E7EF] bg-[#EDF7FB] px-2.5 py-1 text-[11px] font-semibold text-[#327EA4]">
                             {getRoleLabel(user.role)}
                           </span>
 
@@ -798,7 +891,7 @@ function AdministrationPage() {
                               onClick={() =>
                                 startEditingUser(user)
                               }
-                              className="flex size-8 items-center justify-center rounded-lg border border-[#D8E5EB] text-[#438BAF]"
+                              className="flex size-8 items-center justify-center rounded-lg border border-[#C9E0EA] text-[#2994C6]"
                               title="Edit user"
                             >
                               <Pencil className="size-3.5" />
@@ -844,11 +937,11 @@ function AdministrationPage() {
 
         <section className="mt-6">
 
-          <div className="flex flex-col gap-3 rounded-xl border border-[#D8E5EB] bg-[#F0F7FA] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-xl border border-[#CFE3EB] bg-[#EDF7FB] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
 
             <div className="flex items-center gap-2.5">
 
-              <ShieldCheck className="size-4 shrink-0 text-[#438BAF]" />
+              <ShieldCheck className="size-4 shrink-0 text-[#2994C6]" />
 
               <p className="text-xs leading-5 text-[#617986]">
                 Users added here belong to your organization
@@ -858,7 +951,7 @@ function AdministrationPage() {
 
             </div>
 
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#438BAF]">
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-[#2994C6]">
               Secure workspace
             </span>
 
