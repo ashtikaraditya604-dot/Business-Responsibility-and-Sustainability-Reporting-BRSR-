@@ -17,6 +17,7 @@ import { themeBootstrapScript } from "../lib/theme";
 import { SiteFooter } from "../components/brsr/SiteFooter";
 import { BRSRDataProvider } from "../context/BRSRDataContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { BRSRChatbot } from "@/components/brsr/chatbot/BRSRChatbot";
 
 function NotFoundComponent() {
   return (
@@ -147,6 +148,7 @@ function RootComponent() {
               <Outlet />
             </main>
             <SiteFooter />
+            <BRSRChatbot />
           </div>
         </BRSRDataProvider>
       </AuthProvider>

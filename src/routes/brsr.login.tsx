@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 import {
   ArrowRight,
@@ -17,17 +18,59 @@ export const Route = createFileRoute("/brsr/login")({
 
 function BRSRLogin() {
   const navigate = useNavigate();
+
+  const {
+    user,
+    loading: authLoading,
+    isSuperAdmin,
+    isLoggedIn,
+    availableTenants,
+    needsTenantSelection,
+    tenantSelectionError,
+    selectTenant,
+  } = useAuth();
+
   const [loading, setLoading] = useState(false);
+  const [selectingTenantId, setSelectingTenantId] = useState<string | null>(
+    null,);
+
+
+  useEffect(() => {
+    if (authLoading || !user) return;
+
+    // Wait until the user selects an organization.
+    if (needsTenantSelection) return;
+
+    if (!isLoggedIn) return;
+
+    if (isSuperAdmin) {
+      navigate({
+        to: "/brsr/tenant-management",
+        replace: true,
+      });
+    } else {
+      navigate({
+        to: "/brsr/create-report",
+        replace: true,
+      });
+    }
+  }, [
+    authLoading,
+    user,
+    isLoggedIn,
+    isSuperAdmin,
+    needsTenantSelection,
+    navigate,
+  ]);
+
 
   const handleGoogleLogin = async () => {
     try {
       setLoading(true);
-
       await signInWithGoogle();
 
-navigate({
-  to: "/brsr/create-report",
-});
+      // Do not navigate here.
+      // The effect above redirects after AuthContext resolves the role.
     } catch (error) {
       console.error("Google login failed:", error);
       alert("Google login failed. Please try again.");
@@ -35,6 +78,32 @@ navigate({
       setLoading(false);
     }
   };
+
+
+  
+const handleTenantSelection = async (tenantId: string) => {
+  setSelectingTenantId(tenantId);
+
+  try {
+    const success = await selectTenant(tenantId);
+
+    if (success) {
+      navigate({
+        to: "/brsr/create-report",
+        replace: true,
+      });
+    }
+  } catch (error) {
+    console.error("Failed to select organization:", error);
+    alert("Unable to open this organization. Please try again.");
+  } finally {
+    setSelectingTenantId(null);
+  }
+};
+
+
+
+  // Keep the existing JSX below this point unchanged.
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#F4F3EF] text-[#061C2B]">
@@ -435,7 +504,84 @@ navigate({
 
         </div>
 
+
       </main>
+
+      {/* Organization Selection Popup */}
+      {needsTenantSelection && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#061C2B]/65 px-4 py-6 backdrop-blur-sm">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tenant-selector-title"
+            className="w-full max-w-lg rounded-2xl border border-[#C9DDE5] bg-white p-6 shadow-2xl sm:p-8"
+          >
+            <h2
+              id="tenant-selector-title"
+              className="text-2xl font-bold text-[#061C2B]"
+            >
+              Select your organization
+            </h2>
+
+            <p className="mb-6 mt-2 text-sm leading-6 text-[#718692]">
+              Choose the organization you want to work in.
+            </p>
+
+            {tenantSelectionError && (
+              <div
+                role="alert"
+                className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+              >
+                {tenantSelectionError}
+              </div>
+            )}
+
+            <div className="max-h-[50vh] space-y-3 overflow-y-auto">
+              {availableTenants.map((tenant) => {
+                const isSelecting =
+                  selectingTenantId === tenant.tenantId;
+
+                return (
+                  <button
+                    key={tenant.tenantId}
+                    type="button"
+                    disabled={selectingTenantId !== null}
+                    onClick={() =>
+                      handleTenantSelection(tenant.tenantId)
+                    }
+                    className="flex w-full items-center gap-4 rounded-xl border border-[#D4E3E9] bg-white p-4 text-left transition hover:border-[#319BCB] hover:bg-[#F5FAFC] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words text-sm font-semibold text-[#061C2B]">
+                        {tenant.tenantName}
+                      </p>
+
+                      <p className="mt-1 text-xs text-[#718692]">
+                        {isSelecting
+                          ? "Opening organization..."
+                          : "Open workspace"}
+                      </p>
+                    </div>
+
+                    {isSelecting && (
+                      <span className="size-5 shrink-0 animate-spin rounded-full border-2 border-[#319BCB] border-t-transparent" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            
+{availableTenants.length === 0 && (
+  <p className="rounded-lg border border-[#D4E3E9] bg-[#F7FAFB] p-4 text-sm leading-6 text-[#718692]">
+    No organizations are available for your account. Please contact
+    your administrator to verify your organization access.
+  </p>
+)}
+
+          </div>
+        </div>
+      )}
 
     </div>
   );

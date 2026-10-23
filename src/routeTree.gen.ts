@@ -16,6 +16,7 @@ import { Route as BrsrIndexRouteImport } from './routes/brsr.index'
 import { Route as BrsrAdministrationRouteImport } from './routes/brsr.administration'
 import { Route as BrsrAssuranceRouteImport } from './routes/brsr.assurance'
 import { Route as BrsrBookmarksRouteImport } from './routes/brsr.bookmarks'
+import { Route as BrsrChatbotAdminRouteImport } from './routes/brsr.chatbot-admin'
 import { Route as BrsrCreateReportRouteImport } from './routes/brsr.create-report'
 import { Route as BrsrDownloadsRouteImport } from './routes/brsr.downloads'
 import { Route as BrsrExecutiveSummaryRouteImport } from './routes/brsr.executive-summary'
@@ -63,6 +64,11 @@ const BrsrAssuranceRoute = BrsrAssuranceRouteImport.update({
 const BrsrBookmarksRoute = BrsrBookmarksRouteImport.update({
   id: '/brsr/bookmarks',
   path: '/brsr/bookmarks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrsrChatbotAdminRoute = BrsrChatbotAdminRouteImport.update({
+  id: '/brsr/chatbot-admin',
+  path: '/brsr/chatbot-admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BrsrCreateReportRoute = BrsrCreateReportRouteImport.update({
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/brsr/administration': typeof BrsrAdministrationRoute
   '/brsr/assurance': typeof BrsrAssuranceRoute
   '/brsr/bookmarks': typeof BrsrBookmarksRoute
+  '/brsr/chatbot-admin': typeof BrsrChatbotAdminRoute
   '/brsr/create-report': typeof BrsrCreateReportRoute
   '/brsr/downloads': typeof BrsrDownloadsRoute
   '/brsr/executive-summary': typeof BrsrExecutiveSummaryRoute
@@ -160,6 +167,7 @@ export interface FileRoutesByTo {
   '/brsr/administration': typeof BrsrAdministrationRoute
   '/brsr/assurance': typeof BrsrAssuranceRoute
   '/brsr/bookmarks': typeof BrsrBookmarksRoute
+  '/brsr/chatbot-admin': typeof BrsrChatbotAdminRoute
   '/brsr/create-report': typeof BrsrCreateReportRoute
   '/brsr/downloads': typeof BrsrDownloadsRoute
   '/brsr/executive-summary': typeof BrsrExecutiveSummaryRoute
@@ -183,6 +191,7 @@ export interface FileRoutesById {
   '/brsr/administration': typeof BrsrAdministrationRoute
   '/brsr/assurance': typeof BrsrAssuranceRoute
   '/brsr/bookmarks': typeof BrsrBookmarksRoute
+  '/brsr/chatbot-admin': typeof BrsrChatbotAdminRoute
   '/brsr/create-report': typeof BrsrCreateReportRoute
   '/brsr/downloads': typeof BrsrDownloadsRoute
   '/brsr/executive-summary': typeof BrsrExecutiveSummaryRoute
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/brsr/administration'
     | '/brsr/assurance'
     | '/brsr/bookmarks'
+    | '/brsr/chatbot-admin'
     | '/brsr/create-report'
     | '/brsr/downloads'
     | '/brsr/executive-summary'
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/brsr/administration'
     | '/brsr/assurance'
     | '/brsr/bookmarks'
+    | '/brsr/chatbot-admin'
     | '/brsr/create-report'
     | '/brsr/downloads'
     | '/brsr/executive-summary'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/brsr/administration'
     | '/brsr/assurance'
     | '/brsr/bookmarks'
+    | '/brsr/chatbot-admin'
     | '/brsr/create-report'
     | '/brsr/downloads'
     | '/brsr/executive-summary'
@@ -274,6 +286,7 @@ export interface RootRouteChildren {
   BrsrAdministrationRoute: typeof BrsrAdministrationRoute
   BrsrAssuranceRoute: typeof BrsrAssuranceRoute
   BrsrBookmarksRoute: typeof BrsrBookmarksRoute
+  BrsrChatbotAdminRoute: typeof BrsrChatbotAdminRoute
   BrsrCreateReportRoute: typeof BrsrCreateReportRoute
   BrsrDownloadsRoute: typeof BrsrDownloadsRoute
   BrsrExecutiveSummaryRoute: typeof BrsrExecutiveSummaryRoute
@@ -339,6 +352,13 @@ declare module '@tanstack/react-router' {
       path: '/brsr/bookmarks'
       fullPath: '/brsr/bookmarks'
       preLoaderRoute: typeof BrsrBookmarksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brsr/chatbot-admin': {
+      id: '/brsr/chatbot-admin'
+      path: '/brsr/chatbot-admin'
+      fullPath: '/brsr/chatbot-admin'
+      preLoaderRoute: typeof BrsrChatbotAdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/brsr/create-report': {
@@ -442,6 +462,7 @@ const rootRouteChildren: RootRouteChildren = {
   BrsrAdministrationRoute: BrsrAdministrationRoute,
   BrsrAssuranceRoute: BrsrAssuranceRoute,
   BrsrBookmarksRoute: BrsrBookmarksRoute,
+  BrsrChatbotAdminRoute: BrsrChatbotAdminRoute,
   BrsrCreateReportRoute: BrsrCreateReportRoute,
   BrsrDownloadsRoute: BrsrDownloadsRoute,
   BrsrExecutiveSummaryRoute: BrsrExecutiveSummaryRoute,
