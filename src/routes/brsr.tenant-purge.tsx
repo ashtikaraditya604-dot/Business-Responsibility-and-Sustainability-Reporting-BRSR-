@@ -71,7 +71,7 @@ export const Route = createFileRoute(
           }
 
           const tenantFolder =
-            `OmneVu-BRSR/${tenantId}`;
+            `OmneVu-BRSR/v1/${tenantId}`;
 
           console.log(
             "Deleting Cloudinary tenant folder:",

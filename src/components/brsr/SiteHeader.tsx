@@ -4,6 +4,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 
 import {
   Bookmark,
+  Bot,
   Download,
   LogOut,
   Menu,
@@ -155,6 +156,20 @@ export function SiteHeader() {
 
                 <span>Tenant Purge</span>
               </Link>
+
+
+              <Link
+                to="/brsr/chatbot-admin"
+                onClick={() => setSuperAdminSidebarOpen(false)}
+                className={`mt-1 flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium transition-colors ${pathname === "/brsr/chatbot-admin"
+                    ? "bg-primary/10 text-primary"
+                    : "text-foreground hover:bg-surface-elevated"
+                  }`}
+              >
+                <Bot className="size-5" />
+                <span>Chatbot Management</span>
+              </Link>
+
             </nav>
           </aside>
         </>
@@ -202,9 +217,9 @@ export function SiteHeader() {
           {isReportOpen ? (
             <>
               <nav
-  aria-label="Primary"
-  className="hidden min-w-0 flex-1 items-center justify-end gap-0.5 overflow-visible lg:flex xl:gap-1"
->
+                aria-label="Primary"
+                className="hidden min-w-0 flex-1 items-center justify-end gap-0.5 overflow-visible lg:flex xl:gap-1"
+              >
                 <Link
                   to="/brsr/create-report"
                   className={navBase}
@@ -395,50 +410,50 @@ export function SiteHeader() {
 
               {/* Print */}
               {/* Print */}
-<button
-  type="button"
-  onClick={() => {
-  const disclosures = [
-    ...generalDisclosureGroups.flatMap(
-      (group) => group.disclosures,
-    ),
+              <button
+                type="button"
+                onClick={() => {
+                  const disclosures = [
+                    ...generalDisclosureGroups.flatMap(
+                      (group) => group.disclosures,
+                    ),
 
-    ...governanceDisclosures,
+                    ...governanceDisclosures,
 
-    ...allPrincipleContent.flatMap(
-      (principle) => [
-        ...principle.essential,
-        ...principle.leadership,
-      ],
-    ),
-  ];
+                    ...allPrincipleContent.flatMap(
+                      (principle) => [
+                        ...principle.essential,
+                        ...principle.leadership,
+                      ],
+                    ),
+                  ];
 
-  if (!identity) {
-    console.error("No active BRSR report selected.");
-    return;
-  }
+                  if (!identity) {
+                    console.error("No active BRSR report selected.");
+                    return;
+                  }
 
-  void exportBRSRPdf({
-    disclosures,
-    data,
-    tenantId: identity.tenantId,
-    reportId: identity.reportId,
-    contextLabel: "BRSR Report",
-    companyName:
-  sessionStorage.getItem("activeTenantName") ||
-  report.brand,
-    reportingPeriod: report.reportingYearLabel,
-  });
-}}
-  aria-label="Download complete BRSR report as PDF"
-  className="hidden h-9 items-center gap-1.5 rounded-full border border-border px-2.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
->
-  <Printer
-    aria-hidden="true"
-    className="size-4"
-  />
-  Print
-</button>
+                  void exportBRSRPdf({
+                    disclosures,
+                    data,
+                    tenantId: identity.tenantId,
+                    reportId: identity.reportId,
+                    contextLabel: "BRSR Report",
+                    companyName:
+                      sessionStorage.getItem("activeTenantName") ||
+                      report.brand,
+                    reportingPeriod: report.reportingYearLabel,
+                  });
+                }}
+                aria-label="Download complete BRSR report as PDF"
+                className="hidden h-9 items-center gap-1.5 rounded-full border border-border px-2.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground md:inline-flex"
+              >
+                <Printer
+                  aria-hidden="true"
+                  className="size-4"
+                />
+                Print
+              </button>
 
               {/* Mobile menu button */}
               <button

@@ -1,5 +1,4 @@
 import {
-  arrayRemove,
   arrayUnion,
   collection,
   deleteDoc,
@@ -46,6 +45,17 @@ export type TenantUser = {
   updatedAt?: unknown;
 };
 
+type UserProfile = {
+  email: string;
+  name: string;
+  tenantIds: string[];
+  tenantNames?: Record<string, string>;
+  tenantRoles?: Record<string, TenantUserRole>;
+  tenantStatuses?: Record<string, "active" | "inactive">;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+};
+
 // --------------------------------
 // Tenant User Management
 // --------------------------------
@@ -58,74 +68,94 @@ export async function addTenantUser(
     role: TenantUserRole;
   },
 ): Promise<TenantUser> {
-  const userId = crypto.randomUUID();
-
   const normalizedEmail = user.email.trim().toLowerCase();
   const normalizedName = user.name.trim();
 
-  const userRef = doc(
-    firestore,
-    "Tenants",
-    tenantId,
-    "tenantUsers",
-    userId,
+  const userRef = doc(firestore, "users", normalizedEmail);
+  const existingSnapshot = await getDoc(userRef);
+
+  const existingData = existingSnapshot.exists()
+    ? (existingSnapshot.data() as Partial<UserProfile>)
+    : {};
+
+  await setDoc(
+    userRef,
+    {
+      email: normalizedEmail,
+
+      // Preserve the existing global name.
+      // Use the submitted name only for a new user.
+      name: existingData.name ?? normalizedName,
+
+      // Store a separate name for each tenant.
+      tenantNames: {
+        ...existingData.tenantNames,
+        [tenantId]: normalizedName,
+      },
+
+      tenantIds: arrayUnion(tenantId),
+
+      tenantRoles: {
+        ...existingData.tenantRoles,
+        [tenantId]: user.role,
+      },
+
+      tenantStatuses: {
+        ...existingData.tenantStatuses,
+        [tenantId]: "active",
+      },
+
+      updatedAt: serverTimestamp(),
+
+      ...(existingSnapshot.exists()
+        ? {}
+        : { createdAt: serverTimestamp() }),
+    },
+    { merge: true },
   );
 
-  const globalUserRef = doc(
-    firestore,
-    "users",
-    normalizedEmail,
-  );
-
-  const tenantUser: TenantUser = {
-    id: userId,
+  return {
+    id: normalizedEmail,
     tenantId,
     email: normalizedEmail,
     name: normalizedName,
     role: user.role,
     status: "active",
   };
-
-  // Tenant-specific user profile
-  await setDoc(userRef, {
-    ...tenantUser,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-
-  // Global user profile
-  await setDoc(
-    globalUserRef,
-    {
-      email: normalizedEmail,
-      name: normalizedName,
-      tenantIds: arrayUnion(tenantId),
-    },
-    {
-      merge: true,
-    },
-  );
-
-  return tenantUser;
 }
 
 export async function getTenantUsers(
   tenantId: string,
 ): Promise<TenantUser[]> {
-  const usersRef = collection(
-    firestore,
-    "Tenants",
-    tenantId,
-    "tenantUsers",
+  const usersRef = collection(firestore, "users");
+
+  const usersQuery = query(
+    usersRef,
+    where("tenantIds", "array-contains", tenantId),
   );
 
-  const snapshot = await getDocs(usersRef);
+  const snapshot = await getDocs(usersQuery);
 
-  return snapshot.docs.map((userDoc) => ({
-    id: userDoc.id,
-    ...(userDoc.data() as Omit<TenantUser, "id">),
-  }));
+  return snapshot.docs.map((userDoc) => {
+    const userData = userDoc.data() as UserProfile;
+
+    return {
+      id: userDoc.id,
+      tenantId,
+      email: userData.email,
+      name:
+        userData.tenantNames?.[tenantId] ??
+        userData.name ??
+        userData.email,
+      role: userData.tenantRoles?.[tenantId] ?? "AppUser",
+      status: userData.tenantStatuses?.[tenantId] ?? "active",
+      createdAt: userData.createdAt,
+      updatedAt: userData.updatedAt,
+    };
+  });
 }
+
+
 
 export async function getTenantUserByEmail(
   tenantId: string,
@@ -133,35 +163,36 @@ export async function getTenantUserByEmail(
 ): Promise<TenantUser | null> {
   const normalizedEmail = email.trim().toLowerCase();
 
-  const usersRef = collection(
-    firestore,
-    "Tenants",
-    tenantId,
-    "tenantUsers",
-  );
+  const userRef = doc(firestore, "users", normalizedEmail);
+  const userSnapshot = await getDoc(userRef);
 
-  const userQuery = query(
-    usersRef,
-    where("email", "==", normalizedEmail),
-  );
-
-  const snapshot = await getDocs(userQuery);
-
-  if (snapshot.empty) {
+  if (!userSnapshot.exists()) {
     return null;
   }
 
-  const userDoc = snapshot.docs[0];
+  const userData = userSnapshot.data() as UserProfile;
 
-  if (!userDoc) {
+  if (!userData.tenantIds?.includes(tenantId)) {
     return null;
   }
 
   return {
-    id: userDoc.id,
-    ...(userDoc.data() as Omit<TenantUser, "id">),
+    id: userSnapshot.id,
+    tenantId,
+    email: userData.email,
+    name:
+      userData.tenantNames?.[tenantId] ??
+      userData.name ??
+      userData.email,
+    role: userData.tenantRoles?.[tenantId] ?? "AppUser",
+    status: userData.tenantStatuses?.[tenantId] ?? "active",
+    createdAt: userData.createdAt,
+    updatedAt: userData.updatedAt,
   };
 }
+
+
+
 
 export async function updateTenantUser(
   tenantId: string,
@@ -172,164 +203,142 @@ export async function updateTenantUser(
     role: TenantUserRole;
   },
 ): Promise<void> {
-  const userRef = doc(
-    firestore,
-    "Tenants",
-    tenantId,
-    "tenantUsers",
-    userId,
-  );
-
-  const currentSnapshot = await getDoc(userRef);
-
-  if (!currentSnapshot.exists()) {
-    throw new Error("Tenant user not found.");
-  }
-
-  const currentUser =
-    currentSnapshot.data() as Omit<TenantUser, "id">;
-
-  const oldEmail = currentUser.email.trim().toLowerCase();
+  const oldEmail = userId.trim().toLowerCase();
   const newEmail = updates.email.trim().toLowerCase();
   const newName = updates.name.trim();
 
-  await updateDoc(userRef, {
-    name: newName,
-    email: newEmail,
-    role: updates.role,
+  const oldUserRef = doc(firestore, "users", oldEmail);
+  const oldUserSnapshot = await getDoc(oldUserRef);
+
+  if (!oldUserSnapshot.exists()) {
+    throw new Error("Tenant user not found.");
+  }
+
+  const oldUserData = oldUserSnapshot.data() as UserProfile;
+
+  if (!oldUserData.tenantIds?.includes(tenantId)) {
+    throw new Error("User does not belong to this tenant.");
+  }
+
+  if (oldEmail === newEmail) {
+    await updateDoc(oldUserRef, {
+      [`tenantNames.${tenantId}`]: newName,
+      [`tenantRoles.${tenantId}`]: updates.role,
+      updatedAt: serverTimestamp(),
+    });
+
+    return;
+  }
+
+  const newUserRef = doc(firestore, "users", newEmail);
+  const newUserSnapshot = await getDoc(newUserRef);
+
+  if (newUserSnapshot.exists()) {
+    throw new Error(
+      "A user with this email already exists. Use a different email.",
+    );
+  }
+
+  const remainingTenantIds = oldUserData.tenantIds.filter(
+    (id) => id !== tenantId,
+  );
+
+  const remainingRoles = { ...oldUserData.tenantRoles };
+const remainingStatuses = { ...oldUserData.tenantStatuses };
+const remainingNames = { ...oldUserData.tenantNames };
+
+delete remainingRoles[tenantId];
+delete remainingStatuses[tenantId];
+delete remainingNames[tenantId];
+
+  await setDoc(newUserRef, {
+  ...oldUserData,
+  email: newEmail,
+  name: oldUserData.name || newName,
+
+  tenantNames: {
+    ...oldUserData.tenantNames,
+    [tenantId]: newName,
+  },
+
+  tenantIds: [tenantId, ...remainingTenantIds],
+    tenantRoles: {
+      ...remainingRoles,
+      [tenantId]: updates.role,
+    },
+    tenantStatuses: {
+      ...remainingStatuses,
+      [tenantId]:
+        oldUserData.tenantStatuses?.[tenantId] ?? "active",
+    },
     updatedAt: serverTimestamp(),
   });
 
-  // Email changed
-  if (oldEmail !== newEmail) {
-    const oldGlobalUserRef = doc(
-      firestore,
-      "users",
-      oldEmail,
-    );
-
-    const newGlobalUserRef = doc(
-      firestore,
-      "users",
-      newEmail,
-    );
-
-    const oldGlobalSnapshot = await getDoc(
-      oldGlobalUserRef,
-    );
-
-    if (oldGlobalSnapshot.exists()) {
-      const oldGlobalData = oldGlobalSnapshot.data();
-
-      const oldTenantIds = Array.isArray(
-        oldGlobalData["tenantIds"],
-      )
-        ? oldGlobalData["tenantIds"]
-        : [];
-
-      const remainingTenantIds =
-        oldTenantIds.filter(
-          (id: string) => id !== tenantId,
-        );
-
-      if (remainingTenantIds.length === 0) {
-        await deleteDoc(oldGlobalUserRef);
-      } else {
-        await updateDoc(oldGlobalUserRef, {
-          tenantIds: arrayRemove(tenantId),
-        });
-      }
-    }
-
-    await setDoc(
-      newGlobalUserRef,
-      {
-        email: newEmail,
-        name: newName,
-        tenantIds: arrayUnion(tenantId),
-      },
-      {
-        merge: true,
-      },
-    );
+  if (remainingTenantIds.length === 0) {
+    await deleteDoc(oldUserRef);
   } else {
-    // Only name changed
-    await setDoc(
-      doc(firestore, "users", newEmail),
-      {
-        email: newEmail,
-        name: newName,
-        tenantIds: arrayUnion(tenantId),
-      },
-      {
-        merge: true,
-      },
-    );
+    await updateDoc(oldUserRef, {
+  tenantIds: remainingTenantIds,
+  tenantRoles: remainingRoles,
+  tenantStatuses: remainingStatuses,
+  tenantNames: remainingNames,
+  updatedAt: serverTimestamp(),
+});
   }
 }
+
+
+
+
 
 export async function deleteTenantUser(
   tenantId: string,
   userId: string,
 ): Promise<void> {
-  const userRef = doc(
-    firestore,
-    "Tenants",
-    tenantId,
-    "tenantUsers",
-    userId,
-  );
+  const normalizedEmail = userId.trim().toLowerCase();
 
+  const userRef = doc(firestore, "users", normalizedEmail);
   const userSnapshot = await getDoc(userRef);
 
   if (!userSnapshot.exists()) {
     return;
   }
 
-  const userData =
-    userSnapshot.data() as Omit<TenantUser, "id">;
+  const userData = userSnapshot.data() as UserProfile;
 
-  const normalizedEmail =
-    userData.email.trim().toLowerCase();
-
-  const globalUserRef = doc(
-    firestore,
-    "users",
-    normalizedEmail,
-  );
-
-  const globalUserSnapshot = await getDoc(
-    globalUserRef,
-  );
-
-  // Remove tenant-specific profile
-  await deleteDoc(userRef);
-
-  // Remove this tenant from the global user profile
-  if (globalUserSnapshot.exists()) {
-    const globalUserData =
-      globalUserSnapshot.data();
-
-    const tenantIds = Array.isArray(
-      globalUserData["tenantIds"],
-    )
-      ? globalUserData["tenantIds"]
-      : [];
-
-    const remainingTenantIds =
-      tenantIds.filter(
-        (id: string) => id !== tenantId,
-      );
-
-    if (remainingTenantIds.length === 0) {
-      await deleteDoc(globalUserRef);
-    } else {
-      await updateDoc(globalUserRef, {
-        tenantIds: arrayRemove(tenantId),
-      });
-    }
+  if (!userData.tenantIds?.includes(tenantId)) {
+    return;
   }
+
+  const remainingTenantIds = userData.tenantIds.filter(
+    (id) => id !== tenantId,
+  );
+
+  // Delete the user document if this was their only tenant.
+  if (remainingTenantIds.length === 0) {
+    await deleteDoc(userRef);
+    return;
+  }
+
+  // Preserve memberships in other tenants.
+  const remainingRoles = { ...userData.tenantRoles };
+  const remainingStatuses = { ...userData.tenantStatuses };
+  const remainingNames = { ...userData.tenantNames };
+
+  delete remainingRoles[tenantId];
+  delete remainingStatuses[tenantId];
+  delete remainingNames[tenantId];
+
+  await updateDoc(userRef, {
+  tenantIds: remainingTenantIds,
+  tenantRoles: remainingRoles,
+  tenantStatuses: remainingStatuses,
+  tenantNames: remainingNames,
+  updatedAt: serverTimestamp(),
+});
 }
+
+
 
 // --------------------------------
 // BRSR Report Data
@@ -432,7 +441,7 @@ export async function uploadEvidenceFile(
   }
 
   const folder =
-    `OmneVu-BRSR/${tenantId}/${reportId}/evidence/${disclosureId}`;
+    `OmneVu-BRSR/v1/${tenantId}/${reportId}/evidence/${disclosureId}`;
 
   const formData = new FormData();
 
@@ -583,24 +592,21 @@ export async function permanentlyDeleteTenant(
       "Failed to delete Cloudinary tenant files.",
     );
   }
-  // 2. Delete all tenant users and update
-  //    their global /users documents.
-  const tenantUsersRef = collection(
-    firestore,
-    "Tenants",
-    tenantId,
-    "tenantUsers",
+
+  // 2. Remove this tenant's membership from all users.
+  const usersRef = collection(firestore, "users");
+
+  const usersQuery = query(
+    usersRef,
+    where("tenantIds", "array-contains", tenantId),
   );
 
-  const tenantUsersSnapshot =
-    await getDocs(tenantUsersRef);
+  const usersSnapshot = await getDocs(usersQuery);
 
-  for (const userDoc of tenantUsersSnapshot.docs) {
-    await deleteTenantUser(
-      tenantId,
-      userDoc.id,
-    );
+  for (const userDoc of usersSnapshot.docs) {
+    await deleteTenantUser(tenantId, userDoc.id);
   }
+
 
   // 3. Get all BRSR reports.
   const reportsRef = collection(

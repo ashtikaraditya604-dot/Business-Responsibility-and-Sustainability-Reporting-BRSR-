@@ -1,18 +1,11 @@
 import { v2 as cloudinary } from "cloudinary";
 
-const cloudName =
-    process.env["CLOUDINARY_CLOUD_NAME"];
-
-const apiKey =
-    process.env["CLOUDINARY_API_KEY"];
-
-const apiSecret =
-    process.env["CLOUDINARY_API_SECRET"];
+const cloudName = process.env["CLOUDINARY_CLOUD_NAME"];
+const apiKey = process.env["CLOUDINARY_API_KEY"];
+const apiSecret = process.env["CLOUDINARY_API_SECRET"];
 
 if (!cloudName || !apiKey || !apiSecret) {
-    throw new Error(
-        "Cloudinary environment variables are missing.",
-    );
+    throw new Error("Cloudinary environment variables are missing.");
 }
 
 cloudinary.config({
@@ -21,315 +14,150 @@ cloudinary.config({
     api_secret: apiSecret,
 });
 
+/* ---------- error helpers (Cloudinary rejects with plain objects) ---------- */
+
+function getHttpCode(e: any): number | undefined {
+    return e?.http_code ?? e?.error?.http_code;
+}
+
+function getErrorMessage(e: any): string {
+    if (typeof e === "string") return e;
+    return (
+        e?.message ??
+        e?.error?.message ??
+        (() => {
+            try {
+                return JSON.stringify(e);
+            } catch {
+                return String(e);
+            }
+        })()
+    );
+}
+
+function isNotFound(e: unknown): boolean {
+    return (
+        getHttpCode(e) === 404 ||
+        /not found|can't find|doesn't exist|does not exist/i.test(
+            getErrorMessage(e),
+        )
+    );
+}
+
+async function deleteAssetIdsInBatches(assetIds: string[]) {
+    for (let i = 0; i < assetIds.length; i += 100) {
+        await cloudinary.api.delete_resources_by_asset_ids(
+            assetIds.slice(i, i + 100),
+        );
+    }
+}
+
 /**
  * Deletes a complete Cloudinary folder tree.
- *
- * Supports both:
- * - Dynamic folder mode
- * - Fixed/legacy folder mode
+ * Safe to call when the folder never existed (e.g. a draft report
+ * with no uploaded evidence): that is treated as success.
  */
-
 export async function deleteDynamicFolderTree(
     folderPath: string,
 ): Promise<void> {
-    // --------------------------------------------------
-    // 1. Check Cloudinary folder mode
-    // --------------------------------------------------
-
-    const config =
-        await cloudinary.api.config({
-            settings: true,
-        });
-
-    const folderMode =
-        config?.settings?.folder_mode;
-
-    // --------------------------------------------------
-    // 2. Dynamic folder mode
-    // --------------------------------------------------
-
-    if (folderMode === "dynamic") {
-        let folderExists = true;
-
-        let nextCursor:
-            | string
-            | undefined;
-
-        try {
-            do {
-                const response =
-                    await cloudinary.api.resources_by_asset_folder(
-                        folderPath,
-                        {
-                            max_results: 500,
-                            ...(nextCursor
-                                ? {
-                                    next_cursor:
-                                        nextCursor,
-                                }
-                                : {}),
-                        },
-                    );
-
-                const resources = (response.resources ??
-                    []) as Array<{
-                        asset_id?: string;
-                    }>;
-
-                const assetIds = resources
-                    .map((resource) => resource.asset_id)
-                    .filter(
-                        (assetId): assetId is string =>
-                            Boolean(assetId),
-                    );
-
-                for (
-                    let i = 0;
-                    i < assetIds.length;
-                    i += 100
-                ) {
-                    const batch =
-                        assetIds.slice(
-                            i,
-                            i + 100,
-                        );
-
-                    await cloudinary.api
-                        .delete_resources_by_asset_ids(
-                            batch,
-                        );
-                }
-
-                nextCursor =
-                    response.next_cursor;
-            } while (nextCursor);
-        } catch (error) {
-            const httpCode =
-                (
-                    error as {
-                        http_code?: number;
-                    }
-                )?.http_code;
-
-            if (httpCode === 404) {
-                folderExists = false;
-
-                console.log(
-                    `Cloudinary folder does not exist: ${folderPath}. Continuing deletion.`,
-                );
-            } else {
-                throw error;
-            }
-        }
-
-        // --------------------------------------------------
-        // If the tenant folder does not exist,
-        // try deleting assets by public ID prefix.
-        //
-        // This is useful for older tenants created
-        // before Cloudinary folder creation was added.
-        // --------------------------------------------------
-
-        if (!folderExists) {
-            const resourceTypes = [
-                "image",
-                "video",
-                "raw",
-            ] as const;
-
-            for (const resourceType of resourceTypes) {
-                try {
-                    await cloudinary.api
-                        .delete_resources_by_prefix(
-                            `${folderPath}/`,
-                            {
-                                resource_type:
-                                    resourceType,
-                                type: "upload",
-                            },
-                        );
-                } catch (error) {
-                    console.warn(
-                        `Could not delete ${resourceType} assets for ${folderPath}:`,
-                        error,
-                    );
-                }
-            }
-
-            // Nothing else can be removed if
-            // the parent folder itself doesn't exist.
-            return;
-        }
+    // 1. Detect folder mode (don't fail the delete if this call fails)
+    let folderMode: string | undefined;
+    try {
+        const config = await cloudinary.api.config({ settings: true });
+        folderMode = config?.settings?.folder_mode;
+    } catch (error) {
+        console.warn(
+            "Could not read Cloudinary folder mode, assuming dynamic:",
+            getErrorMessage(error),
+        );
     }
 
-    // --------------------------------------------------
-    // 3. Fixed / legacy folder mode
-    // --------------------------------------------------
-
-    else if (folderMode === "fixed") {
-        const resourceTypes = [
-            "image",
-            "video",
-            "raw",
-        ] as const;
-
-        for (const resourceType of resourceTypes) {
-            let nextCursor:
-                | string
-                | undefined;
-
-            do {
-                const response =
-                    await cloudinary.api.resources({
-                        resource_type:
-                            resourceType,
+    // 2. Delete assets in this folder
+    try {
+        if (folderMode === "fixed") {
+            for (const resourceType of ["image", "video", "raw"] as const) {
+                let cursor: string | undefined;
+                do {
+                    const res = await cloudinary.api.resources({
+                        resource_type: resourceType,
                         type: "upload",
-                        prefix:
-                            `${folderPath}/`,
+                        prefix: `${folderPath}/`,
                         max_results: 500,
-                        ...(nextCursor
-                            ? {
-                                next_cursor:
-                                    nextCursor,
-                            }
-                            : {}),
+                        ...(cursor ? { next_cursor: cursor } : {}),
                     });
 
-                const assetIds =
-                    (response.resources ?? [])
-                        .map(
-                            (resource: {
-                                asset_id?: string;
-                            }) =>
-                                resource.asset_id,
-                        )
-                        .filter(
-                            (
-                                assetId:
-                                    | string
-                                    | undefined,
-                            ): assetId is string =>
-                                Boolean(assetId),
+                    const ids = (res.resources ?? [])
+                        .map((r: { asset_id?: string }) => r.asset_id)
+                        .filter((id: string | undefined): id is string =>
+                            Boolean(id),
                         );
 
-                for (
-                    let i = 0;
-                    i < assetIds.length;
-                    i += 100
-                ) {
-                    const batch =
-                        assetIds.slice(
-                            i,
-                            i + 100,
-                        );
-
-                    await cloudinary.api
-                        .delete_resources_by_asset_ids(
-                            batch,
-                        );
-                }
-
-                nextCursor =
-                    response.next_cursor;
-            } while (nextCursor);
-        }
-    }
-
-    // --------------------------------------------------
-    // 4. Find subfolders
-    // --------------------------------------------------
-
-    let subfolders: Array<{
-        path: string;
-    }> = [];
-
-    let folderCursor:
-        | string
-        | undefined;
-
-    try {
-        do {
-            const response =
-                await cloudinary.api.sub_folders(
+                    await deleteAssetIdsInBatches(ids);
+                    cursor = res.next_cursor;
+                } while (cursor);
+            }
+        } else {
+            // dynamic mode (default)
+            let cursor: string | undefined;
+            do {
+                const res = await cloudinary.api.resources_by_asset_folder(
                     folderPath,
                     {
                         max_results: 500,
-                        ...(folderCursor
-                            ? {
-                                next_cursor:
-                                    folderCursor,
-                            }
-                            : {}),
+                        ...(cursor ? { next_cursor: cursor } : {}),
                     },
                 );
 
-            for (const folder of
-                response.folders ?? []) {
-                subfolders.push({
-                    path: folder.path,
-                });
-            }
+                const ids = ((res.resources ?? []) as Array<{
+                    asset_id?: string;
+                }>)
+                    .map((r) => r.asset_id)
+                    .filter((id): id is string => Boolean(id));
 
-            folderCursor =
-                response.next_cursor;
-        } while (folderCursor);
+                await deleteAssetIdsInBatches(ids);
+                cursor = res.next_cursor;
+            } while (cursor);
+        }
     } catch (error) {
-        const httpCode =
-            (
-                error as {
-                    http_code?: number;
-                }
-            )?.http_code;
-
-        if (httpCode === 404) {
-            console.log(
-                `Cloudinary folder does not exist: ${folderPath}`,
+        if (isNotFound(error)) {
+            console.warn(
+                `Cloudinary folder not found: ${folderPath}. Nothing to clean up.`,
             );
-
             return;
         }
-
         throw error;
     }
 
-    // --------------------------------------------------
-    // 5. Delete subfolders first
-    // --------------------------------------------------
-
-    for (const folder of subfolders) {
-        await deleteDynamicFolderTree(
-            folder.path,
-        );
+    // 3. Find and delete subfolders first
+    const subfolders: string[] = [];
+    try {
+        let cursor: string | undefined;
+        do {
+            const res = await cloudinary.api.sub_folders(folderPath, {
+                max_results: 500,
+                ...(cursor ? { next_cursor: cursor } : {}),
+            });
+            for (const f of res.folders ?? []) subfolders.push(f.path);
+            cursor = res.next_cursor;
+        } while (cursor);
+    } catch (error) {
+        if (isNotFound(error)) return;
+        throw error;
     }
 
-    // --------------------------------------------------
-    // 6. Delete current folder
-    // --------------------------------------------------
+    for (const sub of subfolders) {
+        await deleteDynamicFolderTree(sub);
+    }
 
+    // 4. Delete the folder itself
     try {
-        await cloudinary.api.delete_folder(
-            folderPath,
-        );
+        await cloudinary.api.delete_folder(folderPath);
     } catch (error) {
-        const httpCode =
-            (
-                error as {
-                    http_code?: number;
-                }
-            )?.http_code;
-
-        // 404 means the folder is already gone.
-        if (httpCode === 404) {
-            console.log(
-                `Cloudinary folder already does not exist: ${folderPath}`,
-            );
-
-            return;
-        }
-
+        if (isNotFound(error)) return;
+        // Don't block report deletion because an empty folder couldn't be removed
         console.warn(
             `Could not delete folder ${folderPath}:`,
-            error,
+            getErrorMessage(error),
         );
     }
 }
@@ -346,59 +174,47 @@ export async function uploadEvidenceToCloudinary(
     public_id: string;
     resource_type: string;
 }> {
-    return new Promise(
-        (resolve, reject) => {
-            const uploadStream =
-                cloudinary.uploader.upload_stream(
-                    {
-                        folder,
-                        resource_type: "auto",
-                        public_id: publicId,
-                        use_filename: false,
-                        unique_filename: false,
-                    },
-                    (error, result) => {
-                        if (error) {
-                            reject(error);
-                            return;
-                        }
+    return new Promise((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+            {
+                folder,
+                resource_type: "auto",
+                public_id: publicId,
+                use_filename: false,
+                unique_filename: false,
+            },
+            (error, result) => {
+                if (error) {
+                    reject(error);
+                    return;
+                }
 
-                        if (!result) {
-                            reject(
-                                new Error(
-                                    "Cloudinary upload returned no result.",
-                                ),
-                            );
-                            return;
-                        }
+                if (!result) {
+                    reject(
+                        new Error("Cloudinary upload returned no result."),
+                    );
+                    return;
+                }
 
-                        resolve({
-                            secure_url:
-                                result.secure_url,
-                            public_id:
-                                result.public_id,
-                            resource_type:
-                                result.resource_type,
-                        });
-                    },
-                );
+                resolve({
+                    secure_url: result.secure_url,
+                    public_id: result.public_id,
+                    resource_type: result.resource_type,
+                });
+            },
+        );
 
-            uploadStream.end(buffer);
-        },
-    );
+        uploadStream.end(buffer);
+    });
 }
 
 /**
- * Creates the main Cloudinary folder
- * for a tenant.
+ * Creates the main Cloudinary folder for a tenant.
  */
 export async function createTenantFolder(
     tenantId: string,
 ): Promise<void> {
-    const tenantFolder =
-        `OmneVu-BRSR/${tenantId}`;
+    const tenantFolder = `OmneVu-BRSR/v1/${tenantId}`;
 
-    await cloudinary.api.create_folder(
-        tenantFolder,
-    );
+    await cloudinary.api.create_folder(tenantFolder);
 }

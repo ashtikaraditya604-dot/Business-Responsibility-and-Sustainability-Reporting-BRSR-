@@ -41,7 +41,7 @@ export const Route = createFileRoute("/brsr-upload-evidence")({
           );
 
           const folder =
-            `OmneVu-BRSR/${tenantId}/${reportId}/evidence/${disclosureId}`;
+            `OmneVu-BRSR/v1/${tenantId}/${reportId}/evidence/${disclosureId}`;
 
           const arrayBuffer =
             await file.arrayBuffer();

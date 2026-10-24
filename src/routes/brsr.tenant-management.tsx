@@ -44,7 +44,7 @@ export const Route = createFileRoute(
           return Response.json({
             success: true,
             folder:
-              `OmneVu-BRSR/${tenantId}`,
+              `<OmneVu-BRSR /v1/${tenantId}`,
           });
         } catch (error) {
           console.error(

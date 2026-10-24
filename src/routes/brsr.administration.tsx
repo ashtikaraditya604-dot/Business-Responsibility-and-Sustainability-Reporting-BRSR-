@@ -127,7 +127,8 @@ function AdministrationPage() {
         role,
       });
 
-      setUsers((current) => [...current, newUser]);
+      const tenantUsers = await getTenantUsers(tenantId);
+      setUsers(tenantUsers);
 
       resetForm();
       setShowAddUser(false);
@@ -171,18 +172,8 @@ function AdministrationPage() {
         },
       );
 
-      setUsers((current) =>
-        current.map((user) =>
-          user.id === editingUser.id
-            ? {
-                ...user,
-                name: trimmedName,
-                email: trimmedEmail,
-                role,
-              }
-            : user,
-        ),
-      );
+      const tenantUsers = await getTenantUsers(tenantId);
+      setUsers(tenantUsers);
 
       resetForm();
       setShowAddUser(false);
