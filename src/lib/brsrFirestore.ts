@@ -39,6 +39,7 @@ export type TenantUser = {
   tenantId: string;
   email: string;
   name: string;
+  phone: string;
   role: TenantUserRole;
   status: "active" | "inactive";
   createdAt?: unknown;
@@ -50,6 +51,7 @@ type UserProfile = {
   name: string;
   tenantIds: string[];
   tenantNames?: Record<string, string>;
+  tenantPhoneNumbers?: Record<string, string>;
   tenantRoles?: Record<string, TenantUserRole>;
   tenantStatuses?: Record<string, "active" | "inactive">;
   createdAt?: unknown;
@@ -60,16 +62,19 @@ type UserProfile = {
 // Tenant User Management
 // --------------------------------
 
+
 export async function addTenantUser(
   tenantId: string,
   user: {
     email: string;
     name: string;
+    phone: string;
     role: TenantUserRole;
   },
 ): Promise<TenantUser> {
   const normalizedEmail = user.email.trim().toLowerCase();
   const normalizedName = user.name.trim();
+  const normalizedPhone = user.phone.trim();
 
   const userRef = doc(firestore, "users", normalizedEmail);
   const existingSnapshot = await getDoc(userRef);
@@ -82,15 +87,16 @@ export async function addTenantUser(
     userRef,
     {
       email: normalizedEmail,
-
-      // Preserve the existing global name.
-      // Use the submitted name only for a new user.
       name: existingData.name ?? normalizedName,
 
-      // Store a separate name for each tenant.
       tenantNames: {
         ...existingData.tenantNames,
         [tenantId]: normalizedName,
+      },
+
+      tenantPhoneNumbers: {
+        ...existingData.tenantPhoneNumbers,
+        [tenantId]: normalizedPhone,
       },
 
       tenantIds: arrayUnion(tenantId),
@@ -119,10 +125,12 @@ export async function addTenantUser(
     tenantId,
     email: normalizedEmail,
     name: normalizedName,
+    phone: normalizedPhone,
     role: user.role,
     status: "active",
   };
 }
+
 
 export async function getTenantUsers(
   tenantId: string,
@@ -143,6 +151,7 @@ export async function getTenantUsers(
       id: userDoc.id,
       tenantId,
       email: userData.email,
+      phone: userData.tenantPhoneNumbers?.[tenantId] ?? "",
       name:
         userData.tenantNames?.[tenantId] ??
         userData.name ??
@@ -154,6 +163,7 @@ export async function getTenantUsers(
     };
   });
 }
+
 
 
 
@@ -184,6 +194,7 @@ export async function getTenantUserByEmail(
       userData.tenantNames?.[tenantId] ??
       userData.name ??
       userData.email,
+    phone: userData.tenantPhoneNumbers?.[tenantId] ?? "",
     role: userData.tenantRoles?.[tenantId] ?? "AppUser",
     status: userData.tenantStatuses?.[tenantId] ?? "active",
     createdAt: userData.createdAt,
@@ -191,21 +202,20 @@ export async function getTenantUserByEmail(
   };
 }
 
-
-
-
 export async function updateTenantUser(
   tenantId: string,
   userId: string,
   updates: {
     name: string;
     email: string;
+    phone: string;
     role: TenantUserRole;
   },
 ): Promise<void> {
   const oldEmail = userId.trim().toLowerCase();
   const newEmail = updates.email.trim().toLowerCase();
   const newName = updates.name.trim();
+  const newPhone = updates.phone.trim();
 
   const oldUserRef = doc(firestore, "users", oldEmail);
   const oldUserSnapshot = await getDoc(oldUserRef);
@@ -220,16 +230,23 @@ export async function updateTenantUser(
     throw new Error("User does not belong to this tenant.");
   }
 
-  if (oldEmail === newEmail) {
-    await updateDoc(oldUserRef, {
-      [`tenantNames.${tenantId}`]: newName,
-      [`tenantRoles.${tenantId}`]: updates.role,
-      updatedAt: serverTimestamp(),
-    });
+  // Do not allow email changes through Firestore alone.
+// Firebase Authentication email must also be updated.
+if (oldEmail !== newEmail) {
+  throw new Error(
+    "Email changes are currently not supported. Please keep the existing email address."
+  );
+}
 
-    return;
-  }
+// Update the existing user's tenant-specific details.
+await updateDoc(oldUserRef, {
+  [`tenantNames.${tenantId}`]: newName,
+  [`tenantPhoneNumbers.${tenantId}`]: newPhone,
+  [`tenantRoles.${tenantId}`]: updates.role,
+  updatedAt: serverTimestamp(),
+});
 
+  // Check whether the new email already exists.
   const newUserRef = doc(firestore, "users", newEmail);
   const newUserSnapshot = await getDoc(newUserRef);
 
@@ -244,51 +261,63 @@ export async function updateTenantUser(
   );
 
   const remainingRoles = { ...oldUserData.tenantRoles };
-const remainingStatuses = { ...oldUserData.tenantStatuses };
-const remainingNames = { ...oldUserData.tenantNames };
+  const remainingStatuses = { ...oldUserData.tenantStatuses };
+  const remainingNames = { ...oldUserData.tenantNames };
+  const remainingPhoneNumbers = {
+    ...oldUserData.tenantPhoneNumbers,
+  };
 
-delete remainingRoles[tenantId];
-delete remainingStatuses[tenantId];
-delete remainingNames[tenantId];
+  delete remainingRoles[tenantId];
+  delete remainingStatuses[tenantId];
+  delete remainingNames[tenantId];
+  delete remainingPhoneNumbers[tenantId];
 
+  // Create the new user document with the updated details.
   await setDoc(newUserRef, {
-  ...oldUserData,
-  email: newEmail,
-  name: oldUserData.name || newName,
+    ...oldUserData,
+    email: newEmail,
+    name: oldUserData.name || newName,
 
-  tenantNames: {
-    ...oldUserData.tenantNames,
-    [tenantId]: newName,
-  },
+    tenantIds: [tenantId, ...remainingTenantIds],
 
-  tenantIds: [tenantId, ...remainingTenantIds],
+    tenantNames: {
+      ...remainingNames,
+      [tenantId]: newName,
+    },
+
+    tenantPhoneNumbers: {
+      ...remainingPhoneNumbers,
+      [tenantId]: newPhone,
+    },
+
     tenantRoles: {
       ...remainingRoles,
       [tenantId]: updates.role,
     },
+
     tenantStatuses: {
       ...remainingStatuses,
       [tenantId]:
         oldUserData.tenantStatuses?.[tenantId] ?? "active",
     },
+
     updatedAt: serverTimestamp(),
   });
 
+  // Remove the old document or preserve its other tenant memberships.
   if (remainingTenantIds.length === 0) {
     await deleteDoc(oldUserRef);
   } else {
     await updateDoc(oldUserRef, {
-  tenantIds: remainingTenantIds,
-  tenantRoles: remainingRoles,
-  tenantStatuses: remainingStatuses,
-  tenantNames: remainingNames,
-  updatedAt: serverTimestamp(),
-});
+      tenantIds: remainingTenantIds,
+      tenantRoles: remainingRoles,
+      tenantStatuses: remainingStatuses,
+      tenantNames: remainingNames,
+      tenantPhoneNumbers: remainingPhoneNumbers,
+      updatedAt: serverTimestamp(),
+    });
   }
 }
-
-
-
 
 
 export async function deleteTenantUser(
@@ -314,29 +343,35 @@ export async function deleteTenantUser(
     (id) => id !== tenantId,
   );
 
-  // Delete the user document if this was their only tenant.
+  // Delete the complete user document if this was their only tenant.
   if (remainingTenantIds.length === 0) {
     await deleteDoc(userRef);
     return;
   }
 
-  // Preserve memberships in other tenants.
+  // Preserve information belonging to other tenants.
   const remainingRoles = { ...userData.tenantRoles };
   const remainingStatuses = { ...userData.tenantStatuses };
   const remainingNames = { ...userData.tenantNames };
+  const remainingPhoneNumbers = {
+    ...userData.tenantPhoneNumbers,
+  };
 
   delete remainingRoles[tenantId];
   delete remainingStatuses[tenantId];
   delete remainingNames[tenantId];
+  delete remainingPhoneNumbers[tenantId];
 
   await updateDoc(userRef, {
-  tenantIds: remainingTenantIds,
-  tenantRoles: remainingRoles,
-  tenantStatuses: remainingStatuses,
-  tenantNames: remainingNames,
-  updatedAt: serverTimestamp(),
-});
+    tenantIds: remainingTenantIds,
+    tenantRoles: remainingRoles,
+    tenantStatuses: remainingStatuses,
+    tenantNames: remainingNames,
+    tenantPhoneNumbers: remainingPhoneNumbers,
+    updatedAt: serverTimestamp(),
+  });
 }
+
 
 
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/context/AuthContext";
+import ReCAPTCHA from "react-google-recaptcha";
 
 import {
   ArrowRight,
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/brsr/login")({
 
 function BRSRLogin() {
   const navigate = useNavigate();
+
+  const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
 
   const {
     user,
@@ -65,6 +68,11 @@ function BRSRLogin() {
 
 
   const handleGoogleLogin = async () => {
+    if (!recaptchaToken) {
+      alert("Please complete reCAPTCHA verification.");
+      return;
+    }
+
     try {
       setLoading(true);
       await signInWithGoogle();
@@ -80,26 +88,26 @@ function BRSRLogin() {
   };
 
 
-  
-const handleTenantSelection = async (tenantId: string) => {
-  setSelectingTenantId(tenantId);
 
-  try {
-    const success = await selectTenant(tenantId);
+  const handleTenantSelection = async (tenantId: string) => {
+    setSelectingTenantId(tenantId);
 
-    if (success) {
-      navigate({
-        to: "/brsr/create-report",
-        replace: true,
-      });
+    try {
+      const success = await selectTenant(tenantId);
+
+      if (success) {
+        navigate({
+          to: "/brsr/create-report",
+          replace: true,
+        });
+      }
+    } catch (error) {
+      console.error("Failed to select organization:", error);
+      alert("Unable to open this organization. Please try again.");
+    } finally {
+      setSelectingTenantId(null);
     }
-  } catch (error) {
-    console.error("Failed to select organization:", error);
-    alert("Unable to open this organization. Please try again.");
-  } finally {
-    setSelectingTenantId(null);
-  }
-};
+  };
 
 
 
@@ -426,6 +434,19 @@ const handleTenantSelection = async (tenantId: string) => {
               </div>
 
               {/* =================================================
+                   RECAPTCHA VERIFICATION
+              ================================================= */}
+
+              <div className="mt-6 flex justify-center">
+                <ReCAPTCHA
+                  sitekey={import.meta.env["VITE_RECAPTCHA_SITE_KEY"]}
+                  onChange={(token) => setRecaptchaToken(token)}
+                  onExpired={() => setRecaptchaToken(null)}
+                  onErrored={() => setRecaptchaToken(null)}
+                />
+              </div>
+
+              {/* =================================================
                   GOOGLE LOGIN
               ================================================= */}
 
@@ -571,13 +592,13 @@ const handleTenantSelection = async (tenantId: string) => {
               })}
             </div>
 
-            
-{availableTenants.length === 0 && (
-  <p className="rounded-lg border border-[#D4E3E9] bg-[#F7FAFB] p-4 text-sm leading-6 text-[#718692]">
-    No organizations are available for your account. Please contact
-    your administrator to verify your organization access.
-  </p>
-)}
+
+            {availableTenants.length === 0 && (
+              <p className="rounded-lg border border-[#D4E3E9] bg-[#F7FAFB] p-4 text-sm leading-6 text-[#718692]">
+                No organizations are available for your account. Please contact
+                your administrator to verify your organization access.
+              </p>
+            )}
 
           </div>
         </div>

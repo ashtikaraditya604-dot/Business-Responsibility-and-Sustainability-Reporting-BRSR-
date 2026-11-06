@@ -47,6 +47,7 @@ function AdministrationPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [role, setRole] = useState<TenantUserRole>("AppUser");
+  const [phone, setPhone] = useState("");
 
   const [editingUser, setEditingUser] =
     useState<TenantUser | null>(null);
@@ -83,6 +84,7 @@ function AdministrationPage() {
   const resetForm = () => {
     setName("");
     setEmail("");
+    setPhone("");
     setRole("AppUser");
     setEditingUser(null);
     setError(null);
@@ -106,6 +108,7 @@ function AdministrationPage() {
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim().toLowerCase();
+    const trimmedPhone = phone.trim();
 
     if (!trimmedName) {
       setError("Please enter the user's name.");
@@ -117,13 +120,26 @@ function AdministrationPage() {
       return;
     }
 
+    if (!trimmedPhone) {
+      setError("Please enter the user's phone number.");
+      return;
+    }
+
+    const phoneDigits = trimmedPhone.replace(/\D/g, "");
+
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+      setError("Please enter a valid phone number.");
+      return;
+    }
+
     try {
       setAddingUser(true);
       setError(null);
 
-      const newUser = await addTenantUser(tenantId, {
+      await addTenantUser(tenantId, {
         name: trimmedName,
         email: trimmedEmail,
+        phone: trimmedPhone,
         role,
       });
 
@@ -147,6 +163,7 @@ function AdministrationPage() {
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim().toLowerCase();
+    const trimmedPhone = phone.trim();
 
     if (!trimmedName) {
       setError("Please enter the user's name.");
@@ -155,6 +172,18 @@ function AdministrationPage() {
 
     if (!trimmedEmail) {
       setError("Please enter the user's email.");
+      return;
+    }
+
+    if (!trimmedPhone) {
+      setError("Please enter the user's phone number.");
+      return;
+    }
+
+    const phoneDigits = trimmedPhone.replace(/\D/g, "");
+
+    if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+      setError("Please enter a valid phone number.");
       return;
     }
 
@@ -168,6 +197,7 @@ function AdministrationPage() {
         {
           name: trimmedName,
           email: trimmedEmail,
+          phone: trimmedPhone,
           role,
         },
       );
@@ -221,6 +251,7 @@ function AdministrationPage() {
     setEditingUser(user);
     setName(user.name);
     setEmail(user.email);
+    setPhone(user.phone ?? "");
     setRole(user.role);
     setError(null);
     setShowAddUser(true);
@@ -301,28 +332,28 @@ function AdministrationPage() {
           MAIN CONTENT
       ===================================================== */}
 
-      
-<main className="relative z-10 mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8 lg:py-12">
-  {/* Back navigation */}
-  <div className="mb-6 flex justify-start">
-    <button
-      type="button"
-      onClick={() => {
-        if (window.history.length > 1) {
-          window.history.back();
-        } else {
-          window.location.assign("/brsr");
-        }
-      }}
-      className="inline-flex items-center gap-2 rounded-lg border border-[#C9DDE8] bg-white px-4 py-2.5 text-sm font-semibold text-[#0B2537] shadow-sm transition-colors hover:bg-[#F0F7FA]"
-    >
-      <ArrowLeft className="size-4" />
-      Back
-    </button>
-  </div>
 
-  {/* PAGE HEADER */}
-  <section className="text-center">
+      <main className="relative z-10 mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8 lg:py-12">
+        {/* Back navigation */}
+        <div className="mb-6 flex justify-start">
+          <button
+            type="button"
+            onClick={() => {
+              if (window.history.length > 1) {
+                window.history.back();
+              } else {
+                window.location.assign("/brsr");
+              }
+            }}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#C9DDE8] bg-white px-4 py-2.5 text-sm font-semibold text-[#0B2537] shadow-sm transition-colors hover:bg-[#F0F7FA]"
+          >
+            <ArrowLeft className="size-4" />
+            Back
+          </button>
+        </div>
+
+        {/* PAGE HEADER */}
+        <section className="text-center">
 
 
           <div className="inline-flex items-center gap-2 rounded-full border border-[#C9DDE8] bg-white px-4 py-2 shadow-[0_3px_12px_rgba(7,27,43,0.06)]">
@@ -517,7 +548,7 @@ function AdministrationPage() {
 
                   </div>
 
-                  <div className="mt-5 grid gap-4 md:grid-cols-3">
+                  <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
 
                     {/* Name */}
 
@@ -571,6 +602,27 @@ function AdministrationPage() {
 
                       </div>
 
+                    </div>
+
+                    {/* Phone Number */}
+                    <div>
+                      <label
+                        htmlFor="user-phone"
+                        className="text-xs font-semibold text-[#304B5B]"
+                      >
+                        Phone Number
+                      </label>
+
+                      <input
+                        id="user-phone"
+                        type="tel"
+                        required
+                        autoComplete="tel"
+                        value={phone}
+                        onChange={(event) => setPhone(event.target.value)}
+                        placeholder="+91 9876543210"
+                        className="mt-2 h-11 w-full rounded-lg border border-[#C9DCE6] bg-white px-3.5 text-sm text-[#071B2B] outline-none transition placeholder:text-[#9AAAB4] focus:border-[#35A6D8] focus:ring-2 focus:ring-[#35A6D8]/15"
+                      />
                     </div>
 
                     {/* Role */}
@@ -735,11 +787,13 @@ function AdministrationPage() {
 
                   {/* Desktop table header */}
 
-                  <div className="hidden grid-cols-[1.2fr_1.6fr_1fr_0.8fr_0.7fr] border-b border-[#D4E5EC] bg-[#F1F8FB] px-5 py-3.5 text-[11px] font-bold uppercase tracking-wide text-[#607986] md:grid">
+                  <div className="hidden grid-cols-[1.1fr_1.5fr_1.1fr_1fr_0.8fr_0.7fr] border-b border-[#D4E5EC] bg-[#F1F8FB] px-5 py-3.5 text-[11px] font-bold uppercase tracking-wide text-[#607986] md:grid">
 
                     <span>Name</span>
 
                     <span>Email</span>
+
+                    <span>Phone Number</span>
 
                     <span>Role</span>
 
@@ -760,7 +814,7 @@ function AdministrationPage() {
 
                       {/* Desktop */}
 
-                      <div className="hidden grid-cols-[1.2fr_1.6fr_1fr_0.8fr_0.7fr] items-center gap-4 md:grid">
+                      <div className="hidden grid-cols-[1.1fr_1.5fr_1.1fr_1fr_0.8fr_0.7fr] items-center gap-4 md:grid">
 
                         <div className="min-w-0">
 
@@ -780,12 +834,18 @@ function AdministrationPage() {
 
                         </div>
 
-                        <div>
+                        {/* Phone Number */}
+                        <div className="min-w-0">
+                          <p className="truncate text-sm text-[#526A77]">
+                            {user.phone || "—"}
+                          </p>
+                        </div>
 
+                        {/* Role */}
+                        <div>
                           <span className="inline-flex rounded-full border border-[#D3E7EF] bg-[#EDF7FB] px-2.5 py-1 text-[11px] font-semibold text-[#327EA4]">
                             {getRoleLabel(user.role)}
                           </span>
-
                         </div>
 
                         <div>
@@ -854,6 +914,10 @@ function AdministrationPage() {
                               </p>
 
                             </div>
+
+                            <p className="mt-1 text-xs text-[#607986]">
+                              Phone: {user.phone || "—"}
+                            </p>
 
                           </div>
 
