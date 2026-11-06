@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
+import { useState } from "react";
 
 import { exportBRSRPdf } from "@/utils/exportBRSRPdf";
 
@@ -78,6 +79,51 @@ function ReportSectionHeading({
         {title}
       </h2>
     </div>
+  );
+}
+
+function CollapsibleReportSection({
+  title,
+  description,
+  expanded,
+  onToggle,
+  children,
+}: {
+  title: string;
+  description: string;
+  expanded: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-border bg-surface">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        className="flex w-full items-center justify-between gap-4 p-5 text-left transition-colors hover:bg-surface-subtle"
+      >
+        <div>
+          <h2 className="font-display text-xl font-bold text-foreground">
+            {title}
+          </h2>
+
+          <p className="mt-1 text-sm text-muted-foreground">
+            {description}
+          </p>
+        </div>
+
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border text-primary">
+          {expanded ? "−" : "+"}
+        </span>
+      </button>
+
+      {expanded && (
+        <div className="border-t border-border p-5">
+          {children}
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -256,6 +302,19 @@ function EntityInformation() {
 function ExecutiveSummaryPage() {
   const { data, identity } = useBRSRData();
 
+  const [expandedSections, setExpandedSections] = useState({
+    A: false,
+    B: false,
+    C: false,
+  });
+
+  const toggleSection = (section: "A" | "B" | "C") => {
+    setExpandedSections((previous) => ({
+      ...previous,
+      [section]: !previous[section],
+    }));
+  };
+
   return (
     <div className="page-enter">
       <PageHeader
@@ -308,7 +367,7 @@ function ExecutiveSummaryPage() {
         }
       />
 
-      <main className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6">
+      <main className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
         {/* =====================================================
             REPORT INFORMATION
         ====================================================== */}
@@ -319,11 +378,12 @@ function ExecutiveSummaryPage() {
             SECTION A
         ====================================================== */}
 
-        <section
-          id="section-a"
-          aria-labelledby="section-a-title"
-          className="space-y-8"
-        >
+        <CollapsibleReportSection
+  title="Section A: General Disclosures"
+  description="Entity details, products, services, and operations"
+  expanded={expandedSections.A}
+  onToggle={() => toggleSection("A")}
+>
           <ReportSectionHeading
             number="SECTION A"
             title="General Disclosures"
@@ -350,23 +410,24 @@ function ExecutiveSummaryPage() {
                   <DisclosureList
                     disclosures={group.disclosures}
                     contextLabel={`BRSR Report · Section A · ${group.title}`}
-                    expandAll={true}
+                    expandAll={false}
                     readOnly={true}
                   />
                 </section>
               ),
             )}
           </div>
-        </section>
+        </CollapsibleReportSection>
 
         {/* =====================================================
             SECTION B
         ====================================================== */}
 
-        <section
-          id="section-b"
-          aria-labelledby="section-b-title"
-          className="space-y-10"
+        <CollapsibleReportSection
+          title="Section B: Management and Process Disclosures"
+          description="Policy and management process disclosures"
+          expanded={expandedSections.B}
+          onToggle={() => toggleSection("B")}
         >
           <ReportSectionHeading
             number="SECTION B"
@@ -412,20 +473,21 @@ function ExecutiveSummaryPage() {
             <DisclosureList
               disclosures={governanceDisclosures}
               contextLabel="BRSR Report · Section B · Governance, leadership and oversight"
-              expandAll={true}
+              expandAll={false}
               readOnly={true}
             />
           </section>
-        </section>
+        </CollapsibleReportSection>
 
         {/* =====================================================
             SECTION C
         ====================================================== */}
 
-        <section
-          id="section-c"
-          aria-labelledby="section-c-title"
-          className="space-y-12"
+        <CollapsibleReportSection
+          title="Section C: Principle-wise Performance Disclosures"
+          description="Performance disclosures for each principle"
+          expanded={expandedSections.C}
+          onToggle={() => toggleSection("C")}
         >
           <ReportSectionHeading
             number="SECTION C"
@@ -479,7 +541,7 @@ function ExecutiveSummaryPage() {
                           principle.essential
                         }
                         contextLabel={`BRSR Report · Principle ${principleNumber} · Essential`}
-                        expandAll={true}
+                        expandAll={false}
                         readOnly={true}
                       />
                     </section>
@@ -504,7 +566,7 @@ function ExecutiveSummaryPage() {
                           principle.leadership
                         }
                         contextLabel={`BRSR Report · Principle ${principleNumber} · Leadership`}
-                        expandAll={true}
+                        expandAll={false}
                         readOnly={true}
                       />
                     </section>
@@ -513,7 +575,7 @@ function ExecutiveSummaryPage() {
               );
             },
           )}
-        </section>
+        </CollapsibleReportSection>
 
         {/* =====================================================
             REPORT END

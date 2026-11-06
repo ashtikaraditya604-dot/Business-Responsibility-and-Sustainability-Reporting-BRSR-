@@ -60,6 +60,7 @@ export default function BRSTenantManagement() {
   const [tenantUrl, setTenantUrl] = useState("");
   const [appAdminName, setAppAdminName] = useState("");
   const [appAdminEmail, setAppAdminEmail] = useState("");
+  const [appAdminPhone, setAppAdminPhone] = useState("");
 
   // =========================================================
   // INLINE EDIT
@@ -130,6 +131,7 @@ export default function BRSTenantManagement() {
     const trimmedAppAdminEmail = appAdminEmail
       .trim()
       .toLowerCase();
+    const trimmedAppAdminPhone = appAdminPhone.trim();
 
     if (!trimmedName) {
       setError("Please enter an organization name.");
@@ -145,6 +147,18 @@ export default function BRSTenantManagement() {
       setError("Please enter the App Admin email.");
       return;
     }
+
+    if (!trimmedAppAdminPhone) {
+  setError("Please enter the App Admin phone number.");
+  return;
+}
+
+const phoneDigits = trimmedAppAdminPhone.replace(/\D/g, "");
+
+if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+  setError("Please enter a valid phone number.");
+  return;
+}
 
     try {
       setCreating(true);
@@ -202,16 +216,18 @@ export default function BRSTenantManagement() {
 
       // Create initial App Admin
       await addTenantUser(tenantId, {
-        name: trimmedAppAdminName,
-        email: trimmedAppAdminEmail,
-        role: "AppAdmin",
-      });
+  name: trimmedAppAdminName,
+  email: trimmedAppAdminEmail,
+  phone: trimmedAppAdminPhone,
+  role: "AppAdmin",
+});
 
       // Clear form
       setTenantName("");
       setTenantUrl("");
       setAppAdminName("");
       setAppAdminEmail("");
+      setAppAdminPhone("");
 
       // Refresh list
       await loadTenants();
@@ -717,6 +733,30 @@ export default function BRSTenantManagement() {
                 />
 
               </div>
+
+              {/* App Admin Phone */}
+
+<div>
+  <label
+    htmlFor="app-admin-phone"
+    className="block text-sm font-semibold text-[#183247]"
+  >
+    Initial App Admin Phone Number
+  </label>
+
+  <input
+  id="app-admin-phone"
+  type="tel"
+  required
+  autoComplete="tel"
+  value={appAdminPhone}
+  onChange={(event) =>
+    setAppAdminPhone(event.target.value)
+  }
+  placeholder="+91 9876543210"
+  className="mt-2 w-full rounded-xl border border-[#C9DDE7] bg-white px-4 py-3 text-sm text-[#183247] outline-none transition focus:border-[#319BCB] focus:ring-2 focus:ring-[#319BCB]/10"
+/>
+</div>
 
             </div>
 

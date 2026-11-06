@@ -1,4 +1,4 @@
-import { initializeApp } from "firebase/app";
+import { initializeApp, getApps, getApp } from "firebase/app";
 import {
   getAuth,
   GoogleAuthProvider,
@@ -42,8 +42,28 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
+// Validate Firebase configuration
+const requiredConfig = [
+  "apiKey",
+  "authDomain",
+  "projectId",
+  "appId",
+] as const;
+
+const missingConfig = requiredConfig.filter(
+  (key) => !firebaseConfig[key]
+);
+
+if (missingConfig.length > 0) {
+  throw new Error(
+    `Missing Firebase configuration: ${missingConfig.join(", ")}`
+  );
+}
+
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
 
 const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
@@ -83,5 +103,5 @@ export {
   getDownloadURL,
   storageRef,
 };
-
+ 
 export default app;

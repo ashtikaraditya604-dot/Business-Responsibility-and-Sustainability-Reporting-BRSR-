@@ -1,5 +1,8 @@
 {
   "projects": {
-    "default": "brsr-1"
-  }
+    "default": "brsr-1",
+    "instance5": "brsr-5"
+  },
+  "targets": {},
+  "etags": {}
 }

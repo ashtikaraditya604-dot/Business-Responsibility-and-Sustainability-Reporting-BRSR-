@@ -695,11 +695,11 @@ setEvidenceFiles([]);
   };
 
   const [open, setOpen] = useState(defaultOpen);
-  useEffect(() => {
-    if (forceOpen !== undefined) {
-      setOpen(forceOpen);
-    }
-  }, [forceOpen]);
+useEffect(() => {
+  if (forceOpen !== undefined) {
+    setOpen(forceOpen);
+  }
+}, [forceOpen]);
   const [copied, setCopied] = useState(false);
  const responseText =
   data.responses[disclosure.id] ??
