@@ -43,7 +43,11 @@ export function PageHeader({
           <nav aria-label="Breadcrumb" className="no-print mb-6">
             <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
               <li>
-                <Link to="/brsr" className="hover:text-primary">
+                <Link
+                  to="/brsr"
+                  search={{ reportId: undefined }}
+                  className="hover:text-primary"
+                >
                   BRSR Report
                 </Link>
               </li>
