@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/context/AuthContext";
 import ReCAPTCHA from "react-google-recaptcha";
@@ -11,7 +11,8 @@ import {
   Users,
 } from "lucide-react";
 
-import { signInWithGoogle } from "@/lib/firebaseAuth";
+import { signInWithGoogle, signInWithOtp } from "@/lib/firebaseAuth";
+import { requestOtp, verifyOtp } from "@/lib/otpService";
 
 export const Route = createFileRoute("/brsr/login")({
   component: BRSRLogin,
@@ -21,6 +22,7 @@ function BRSRLogin() {
   const navigate = useNavigate();
 
   const [recaptchaToken, setRecaptchaToken] = useState<string | null>(null);
+  const [recaptchaMounted, setRecaptchaMounted] = useState(false);
 
   const {
     user,
@@ -34,8 +36,20 @@ function BRSRLogin() {
   } = useAuth();
 
   const [loading, setLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpBusy, setOtpBusy] = useState(false);
+  const [otpMessage, setOtpMessage] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [resendSeconds, setResendSeconds] = useState(0);
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
   const [selectingTenantId, setSelectingTenantId] = useState<string | null>(
     null,);
+
+  useEffect(() => {
+    setRecaptchaMounted(true);
+  }, []);
 
 
   useEffect(() => {
@@ -81,9 +95,82 @@ function BRSRLogin() {
       // The effect above redirects after AuthContext resolves the role.
     } catch (error) {
       console.error("Google login failed:", error);
-      alert("Google login failed. Please try again.");
+      const firebaseError = error as { code?: string };
+      if (firebaseError.code === "auth/unauthorized-domain") {
+        alert(
+          "Google sign-in is not enabled for this website yet. Add brsr-1.web.app to Firebase Console → Authentication → Settings → Authorized domains, then try again.",
+        );
+      } else if (firebaseError.code === "auth/popup-blocked") {
+        alert("Your browser blocked the Google sign-in popup. Allow popups for this site and try again.");
+      } else if (firebaseError.code === "auth/popup-closed-by-user") {
+        // The user closed the provider window; no error dialog is needed.
+      } else {
+        alert("Google login failed. Please try again.");
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (resendSeconds <= 0) return;
+    const timer = window.setTimeout(() => setResendSeconds((seconds) => seconds - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendSeconds]);
+
+  const handleSendOtp = async () => {
+    setOtpError("");
+    setOtpMessage("");
+    if (!email.trim()) {
+      setOtpError("Enter your work email address.");
+      return;
+    }
+    if (!recaptchaToken) {
+      setOtpError("Complete the email verification first.");
+      return;
+    }
+    setOtpBusy(true);
+    try {
+      await requestOtp(email, recaptchaToken);
+      setOtpSent(true);
+      setOtpMessage("A sign-in code was sent to your email.");
+      setResendSeconds(60);
+      setOtp("");
+      recaptchaRef.current?.reset();
+      setRecaptchaToken(null);
+    } catch (error) {
+      const requestError = error as Error & { retryAfterSeconds?: number };
+      setOtpError(requestError.message || "Could not send a code. Try again.");
+      if (requestError.retryAfterSeconds) setResendSeconds(requestError.retryAfterSeconds);
+      recaptchaRef.current?.reset();
+      setRecaptchaToken(null);
+    } finally {
+      setOtpBusy(false);
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    setOtpError("");
+    setOtpMessage("");
+    if (!/^\d{6}$/.test(otp.trim())) {
+      setOtpError("Enter the six-digit code from your email.");
+      return;
+    }
+    setOtpBusy(true);
+    try {
+      const result = await verifyOtp(email, otp);
+      await signInWithOtp(result.firebaseToken);
+      // AuthContext performs the same profile, tenant, and role checks as Google sign-in.
+    } catch (error) {
+      const verifyError = error as Error & { attemptsRemaining?: number };
+      setOtpError(
+        verifyError.attemptsRemaining
+          ? verifyError.message + " " + verifyError.attemptsRemaining + " attempt" +
+            (verifyError.attemptsRemaining === 1 ? "" : "s") + " remaining."
+          : verifyError.message || "Could not verify the code. Try again.",
+      );
+    } finally {
+      setOtpBusy(false);
     }
   };
 
@@ -438,12 +525,79 @@ function BRSRLogin() {
               ================================================= */}
 
               <div className="mt-6 flex justify-center">
-                <ReCAPTCHA
-                  sitekey={import.meta.env["VITE_RECAPTCHA_SITE_KEY"]}
-                  onChange={(token) => setRecaptchaToken(token)}
-                  onExpired={() => setRecaptchaToken(null)}
-                  onErrored={() => setRecaptchaToken(null)}
+                {recaptchaMounted ? (
+                  <ReCAPTCHA
+                    ref={recaptchaRef}
+                    sitekey={import.meta.env["VITE_RECAPTCHA_SITE_KEY"]}
+                    onChange={(token) => setRecaptchaToken(token)}
+                    onExpired={() => setRecaptchaToken(null)}
+                    onErrored={() => setRecaptchaToken(null)}
+                  />
+                ) : (
+                  <div
+                    aria-label="Loading CAPTCHA verification"
+                    className="h-[78px] w-[304px] rounded border border-[#D3D3D3] bg-[#FAFAFA]"
+                  />
+                )}
+              </div>
+
+              {/* =================================================
+                  EMAIL OTP LOGIN
+              ================================================= */}
+
+              <div className="mt-6 space-y-3">
+                <label htmlFor="otp-email" className="block text-xs font-semibold text-[#425967]">
+                  Sign in with your work email
+                </label>
+                <input
+                  id="otp-email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="name@company.com"
+                  disabled={otpBusy}
+                  className="w-full rounded-xl border border-[#BCD3DE] bg-white px-4 py-3 text-sm text-[#061C2B] outline-none transition focus:border-[#319BCB] focus:ring-2 focus:ring-[#319BCB]/15 disabled:opacity-60"
                 />
+                {otpSent && (
+                  <div className="flex gap-2">
+                    <input
+                      aria-label="Six-digit email sign-in code"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      maxLength={6}
+                      value={otp}
+                      onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                      placeholder="6-digit code"
+                      disabled={otpBusy}
+                      className="min-w-0 flex-1 rounded-xl border border-[#BCD3DE] bg-white px-4 py-3 text-sm tracking-[0.2em] text-[#061C2B] outline-none transition focus:border-[#319BCB] focus:ring-2 focus:ring-[#319BCB]/15 disabled:opacity-60"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleVerifyOtp}
+                      disabled={otpBusy || otp.length !== 6}
+                      className="rounded-xl bg-[#061C2B] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#10384D] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {otpBusy ? "Verifying…" : "Verify"}
+                    </button>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={otpBusy || resendSeconds > 0 || !recaptchaToken}
+                  className="w-full rounded-xl border border-[#BCD3DE] bg-[#F7FAFB] px-4 py-3 text-xs font-bold text-[#12394C] transition hover:border-[#319BCB] hover:bg-[#EDF7FA] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {otpBusy && !otpSent
+                    ? "Sending code…"
+                    : resendSeconds > 0
+                      ? `Send another code in ${resendSeconds}s`
+                      : otpSent
+                        ? "Resend sign-in code"
+                        : "Email me a sign-in code"}
+                </button>
+                {otpMessage && <p role="status" className="text-xs text-emerald-700">{otpMessage}</p>}
+                {otpError && <p role="alert" className="text-xs text-red-700">{otpError}</p>}
               </div>
 
               {/* =================================================
@@ -455,7 +609,7 @@ function BRSRLogin() {
                 <button
                   type="button"
                   onClick={handleGoogleLogin}
-                  disabled={loading}
+                  disabled={loading || otpBusy}
                   className="group flex w-full items-center gap-3 rounded-xl border border-[#BCD3DE] bg-white px-4 py-4 text-[13px] font-bold text-[#061C2B] shadow-[0_4px_14px_rgba(6,28,43,0.045)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#319BCB] hover:bg-[#F9FCFD] hover:shadow-[0_12px_30px_rgba(6,28,43,0.09)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
 

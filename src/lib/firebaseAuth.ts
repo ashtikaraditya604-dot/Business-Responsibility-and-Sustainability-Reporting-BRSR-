@@ -1,6 +1,7 @@
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithCustomToken,
   type User,
 } from "firebase/auth";
 
@@ -15,6 +16,11 @@ export async function signInWithGoogle(): Promise<User> {
     googleProvider,
   );
 
+  return result.user;
+}
+
+export async function signInWithOtp(firebaseToken: string): Promise<User> {
+  const result = await signInWithCustomToken(auth, firebaseToken);
   return result.user;
 }
 

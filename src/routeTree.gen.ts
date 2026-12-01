@@ -30,6 +30,9 @@ import { Route as BrsrReportsRouteImport } from './routes/brsr.reports'
 import { Route as BrsrTenantManagementRouteImport } from './routes/brsr.tenant-management'
 import { Route as BrsrTenantPurgeRouteImport } from './routes/brsr.tenant-purge'
 import { Route as BrsrPrincipleIdRouteImport } from './routes/brsr.principle.$id'
+import { Route as ApiIntegrationsCcsTenantCreateRouteImport } from './routes/api.integrations.ccs.tenant-create'
+import { Route as ApiIntegrationsCcsTenantSyncRouteImport } from './routes/api.integrations.ccs.tenant-sync'
+import { Route as ApiIntegrationsCcsTenantSyncAllRouteImport } from './routes/api.integrations.ccs.tenant-sync.all'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -136,6 +139,24 @@ const BrsrPrincipleIdRoute = BrsrPrincipleIdRouteImport.update({
   path: '/brsr/principle/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiIntegrationsCcsTenantCreateRoute =
+  ApiIntegrationsCcsTenantCreateRouteImport.update({
+    id: '/api/integrations/ccs/tenant-create',
+    path: '/api/integrations/ccs/tenant-create',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsCcsTenantSyncRoute =
+  ApiIntegrationsCcsTenantSyncRouteImport.update({
+    id: '/api/integrations/ccs/tenant-sync',
+    path: '/api/integrations/ccs/tenant-sync',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiIntegrationsCcsTenantSyncAllRoute =
+  ApiIntegrationsCcsTenantSyncAllRouteImport.update({
+    id: '/all',
+    path: '/all',
+    getParentRoute: () => ApiIntegrationsCcsTenantSyncRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -159,6 +180,9 @@ export interface FileRoutesByFullPath {
   '/brsr/tenant-purge': typeof BrsrTenantPurgeRoute
   '/brsr/': typeof BrsrIndexRoute
   '/brsr/principle/$id': typeof BrsrPrincipleIdRoute
+  '/api/integrations/ccs/tenant-create': typeof ApiIntegrationsCcsTenantCreateRoute
+  '/api/integrations/ccs/tenant-sync': typeof ApiIntegrationsCcsTenantSyncRouteWithChildren
+  '/api/integrations/ccs/tenant-sync/all': typeof ApiIntegrationsCcsTenantSyncAllRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -182,6 +206,9 @@ export interface FileRoutesByTo {
   '/brsr/tenant-purge': typeof BrsrTenantPurgeRoute
   '/brsr': typeof BrsrIndexRoute
   '/brsr/principle/$id': typeof BrsrPrincipleIdRoute
+  '/api/integrations/ccs/tenant-create': typeof ApiIntegrationsCcsTenantCreateRoute
+  '/api/integrations/ccs/tenant-sync': typeof ApiIntegrationsCcsTenantSyncRouteWithChildren
+  '/api/integrations/ccs/tenant-sync/all': typeof ApiIntegrationsCcsTenantSyncAllRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -206,6 +233,9 @@ export interface FileRoutesById {
   '/brsr/tenant-purge': typeof BrsrTenantPurgeRoute
   '/brsr/': typeof BrsrIndexRoute
   '/brsr/principle/$id': typeof BrsrPrincipleIdRoute
+  '/api/integrations/ccs/tenant-create': typeof ApiIntegrationsCcsTenantCreateRoute
+  '/api/integrations/ccs/tenant-sync': typeof ApiIntegrationsCcsTenantSyncRouteWithChildren
+  '/api/integrations/ccs/tenant-sync/all': typeof ApiIntegrationsCcsTenantSyncAllRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -231,6 +261,9 @@ export interface FileRouteTypes {
     | '/brsr/tenant-purge'
     | '/brsr/'
     | '/brsr/principle/$id'
+    | '/api/integrations/ccs/tenant-create'
+    | '/api/integrations/ccs/tenant-sync'
+    | '/api/integrations/ccs/tenant-sync/all'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -254,6 +287,9 @@ export interface FileRouteTypes {
     | '/brsr/tenant-purge'
     | '/brsr'
     | '/brsr/principle/$id'
+    | '/api/integrations/ccs/tenant-create'
+    | '/api/integrations/ccs/tenant-sync'
+    | '/api/integrations/ccs/tenant-sync/all'
   id:
     | '__root__'
     | '/'
@@ -277,6 +313,9 @@ export interface FileRouteTypes {
     | '/brsr/tenant-purge'
     | '/brsr/'
     | '/brsr/principle/$id'
+    | '/api/integrations/ccs/tenant-create'
+    | '/api/integrations/ccs/tenant-sync'
+    | '/api/integrations/ccs/tenant-sync/all'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -301,6 +340,8 @@ export interface RootRouteChildren {
   BrsrTenantPurgeRoute: typeof BrsrTenantPurgeRoute
   BrsrIndexRoute: typeof BrsrIndexRoute
   BrsrPrincipleIdRoute: typeof BrsrPrincipleIdRoute
+  ApiIntegrationsCcsTenantCreateRoute: typeof ApiIntegrationsCcsTenantCreateRoute
+  ApiIntegrationsCcsTenantSyncRoute: typeof ApiIntegrationsCcsTenantSyncRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -452,8 +493,43 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrsrPrincipleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/integrations/ccs/tenant-create': {
+      id: '/api/integrations/ccs/tenant-create'
+      path: '/api/integrations/ccs/tenant-create'
+      fullPath: '/api/integrations/ccs/tenant-create'
+      preLoaderRoute: typeof ApiIntegrationsCcsTenantCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/ccs/tenant-sync': {
+      id: '/api/integrations/ccs/tenant-sync'
+      path: '/api/integrations/ccs/tenant-sync'
+      fullPath: '/api/integrations/ccs/tenant-sync'
+      preLoaderRoute: typeof ApiIntegrationsCcsTenantSyncRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/integrations/ccs/tenant-sync/all': {
+      id: '/api/integrations/ccs/tenant-sync/all'
+      path: '/all'
+      fullPath: '/api/integrations/ccs/tenant-sync/all'
+      preLoaderRoute: typeof ApiIntegrationsCcsTenantSyncAllRouteImport
+      parentRoute: typeof ApiIntegrationsCcsTenantSyncRoute
+    }
   }
 }
+
+interface ApiIntegrationsCcsTenantSyncRouteChildren {
+  ApiIntegrationsCcsTenantSyncAllRoute: typeof ApiIntegrationsCcsTenantSyncAllRoute
+}
+
+const ApiIntegrationsCcsTenantSyncRouteChildren: ApiIntegrationsCcsTenantSyncRouteChildren =
+  {
+    ApiIntegrationsCcsTenantSyncAllRoute: ApiIntegrationsCcsTenantSyncAllRoute,
+  }
+
+const ApiIntegrationsCcsTenantSyncRouteWithChildren =
+  ApiIntegrationsCcsTenantSyncRoute._addFileChildren(
+    ApiIntegrationsCcsTenantSyncRouteChildren,
+  )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -477,6 +553,9 @@ const rootRouteChildren: RootRouteChildren = {
   BrsrTenantPurgeRoute: BrsrTenantPurgeRoute,
   BrsrIndexRoute: BrsrIndexRoute,
   BrsrPrincipleIdRoute: BrsrPrincipleIdRoute,
+  ApiIntegrationsCcsTenantCreateRoute: ApiIntegrationsCcsTenantCreateRoute,
+  ApiIntegrationsCcsTenantSyncRoute:
+    ApiIntegrationsCcsTenantSyncRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
