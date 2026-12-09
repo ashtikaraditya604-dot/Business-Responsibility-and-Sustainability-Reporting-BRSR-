@@ -24,17 +24,17 @@ export const Route = createFileRoute("/brsr/")({
   }),
   head: () => ({
     meta: [
-      { title: "OmneVu BRSR Report — Business Responsibility and Sustainability" },
+      { title: "ReUrja BRSR Report — Business Responsibility and Sustainability" },
       {
         name: "description",
         content:
-          "OmneVu's BRSR-aligned responsibility and sustainability disclosure microsite: assurance status, Section A, Section B and the nine NGRBC principles.",
+          "ReUrja's BRSR-aligned responsibility and sustainability disclosure microsite: assurance status, Section A, Section B and the nine NGRBC principles.",
       },
-      { property: "og:title", content: "OmneVu BRSR Report" },
+      { property: "og:title", content: "ReUrja BRSR Report" },
       {
         property: "og:description",
         content:
-          "Voluntary BRSR-aligned disclosure structure for OmneVu covering governance, workforce, environment and consumer responsibility.",
+          "Voluntary BRSR-aligned disclosure structure for ReUrja covering governance, workforce, environment and consumer responsibility.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "/brsr" },

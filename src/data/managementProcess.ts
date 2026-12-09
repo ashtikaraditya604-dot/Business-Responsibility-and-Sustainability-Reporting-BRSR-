@@ -42,7 +42,7 @@ export const matrixQuestions: MatrixQuestion[] = [
     shortLabel: "Public policy link",
     question: "Web link of the policies, if available.",
     cells: all("not-supplied"),
-    note: "The public OmneVu privacy page exists as a public document; its BRSR mapping is pending review.",
+    note: "A public privacy notice is available; its BRSR mapping is pending review.",
   },
   {
     id: "B-2",

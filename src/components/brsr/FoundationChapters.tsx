@@ -70,6 +70,12 @@ export function FoundationChapters() {
             <Link
               key={c.to}
               to={c.to}
+              search={(prev) => ({
+                reportId:
+                  typeof prev.reportId === "string"
+                    ? prev.reportId
+                    : undefined,
+              })}
               style={{ ["--accent" as string]: c.accent }}
               className={`group relative block ${c.offset}`}
             >

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="55 0 628 628">
+  <defs>
+    <linearGradient id="green" x1="0" x2=".8" y2="1">
+      <stop stop-color="#16a258" />
+      <stop offset=".18" stop-color="#088b3e" />
+      <stop offset=".85" stop-color="#088b3e" />
+      <stop offset="1" stop-color="#067634" />
+    </linearGradient>
+    <linearGradient id="orange" x1="0" x2=".7" y2="1">
+      <stop stop-color="#ffc474" />
+      <stop offset=".19" stop-color="#ffa24e" />
+      <stop offset=".8" stop-color="#ffa24e" />
+      <stop offset="1" stop-color="#e98938" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M84 187h93c81 0 130 36 130 99 0 46-26 78-73 93 25 12 42 31 56 61l35 90c6 16-12 19-36 19h-13c-17 0-25-4-30-17l-32-77c-18-41-30-58-63-58h-21v138c0 11-13 14-34 14s-36-3-36-14V210c0-15 9-23 24-23Zm46 53v107h43c40 0 61-19 61-54 0-34-22-53-61-53Z"
+    fill="url(#green)"
+    fill-rule="evenodd"
+    stroke="#076936"
+    stroke-linejoin="round"
+    stroke-width="3"
+  />
+  <path
+    d="M384 198c0-10 15-12 35-12s35 2 35 12v212c0 55 28 87 75 87 48 0 78-32 78-87V198c0-10 15-12 35-12s35 2 35 12v213c0 90-52 142-148 142-93 0-145-52-145-142Z"
+    fill="url(#orange)"
+    stroke="#c47837"
+    stroke-linejoin="round"
+    stroke-width="3"
+  />
+  <path
+    d="M431 150 487 88c8-9 18-12 41-12s33 3 41 12l58 62c7 8-9 8-28 8-20 0-31-1-38-8l-32-41-35 41c-7 7-17 8-37 8-19 0-31-1-26-8Z"
+    fill="url(#orange)"
+    stroke="#c47837"
+    stroke-linejoin="round"
+    stroke-width="3"
+  />
+</svg>

@@ -1,6 +1,6 @@
-# OmneVu Compass
+# ReUrja Compass
 
-Build a complete, production-quality, responsive Business Responsibility and Sustainability Report microsite for OmneVu. This must be a functioning multi-page React website, not a static landing-page concept.
+Build a complete, production-quality, responsive Business Responsibility and Sustainability Report microsite for ReUrja. This must be a functioning multi-page React website, not a static landing-page concept.
 
 The website should use the information architecture and disclosure organization commonly used in Indian BRSR reporting, particularly the pattern of:
 
@@ -14,16 +14,16 @@ Section B: Management and Process Disclosures; and
 
 nine separate principle pages under Section C.
 
-The user experience may take structural inspiration from HUL's BRSR microsite, but do not copy HUL's source code, exact layouts, photographs, colors, typography, branding, wording, or proprietary content. Create an original OmneVu design. Preserve the regulatory structure and question numbering, but express it through a distinctive OmneVu visual system.
+The user experience may take structural inspiration from HUL's BRSR microsite, but do not copy HUL's source code, exact layouts, photographs, colors, typography, branding, wording, or proprietary content. Create an original ReUrja design. Preserve the regulatory structure and question numbering, but express it through a distinctive ReUrja visual system.
 
 Critical content and compliance rules
-The public OmneVu website identifies Digilytics Systems LLP as the operating legal entity.
+The project uses Digilytics Systems LLP as its reporting entity.
 
-OmneVu is described as a team of software engineers and architects focused on SaaS solutions for B2B and B2C customers.
+ReUrja is described as a team of software engineers and architects focused on SaaS solutions for B2B and B2C customers.
 
 Registered office currently available publicly: 5, Prabhas, Sahakar Nagar-2, Pune, Maharashtra, India.
 
-Public contact email: omnevu@gmail.com.
+Public contact email: [Reporting team](mailto:omnevu@gmail.com).
 
 Public product families: OV Plan, OV Time(r), OV Retail, OV Inventory, OV Warranty(MS), OV EventMgmt, OV Profile, OV Sureway, OV NewsLetter, and OV Guru.
 
@@ -110,7 +110,7 @@ Do not add authentication, a backend, or a database in the first version.
 Avoid excessive dependencies.
 
 Brand and art direction
-Create an original OmneVu responsible-business design system. The visual tone should be:
+Create an original ReUrja responsible-business design system. The visual tone should be:
 
 credible;
 
@@ -129,7 +129,7 @@ suitable for corporate disclosure;
 visually richer than a government form but more formal than a SaaS marketing page.
 
 Logo treatment
-Use a compact inline SVG interpretation of the OmneVu OV identity for the microsite header. It should be a geometric, minimal mark combining an O and V, use currentColor where possible, and work at 24px and 160px. Use orange and green only as restrained brand accents. Include the text OmneVu beside the mark.
+Use the transparent ReUrja SVG with the green R and orange Û in the header, footer, and reporting diagram. Include the ReUrja wordmark beside the mark in the header and footer.
 
 Do not draw a complex illustration in SVG. The SVG should only be used as a simple logo mark.
 
@@ -220,7 +220,7 @@ community and stakeholder collaboration;
 
 energy-efficient digital infrastructure.
 
-If real OmneVu photography is unavailable, use restrained abstract gradient compositions or clearly generic technology imagery. Do not imply that stock-photo people, offices, facilities, or activities are actual OmneVu operations. Add a CMS-friendly image field so these visuals can be replaced later.
+If real ReUrja photography is unavailable, use restrained abstract gradient compositions or clearly generic technology imagery. Do not imply that stock-photo people, offices, facilities, or activities are actual ReUrja operations. Add a CMS-friendly image field so these visuals can be replaced later.
 
 Avoid:
 
@@ -262,7 +262,7 @@ Add a custom NotFound page for invalid routes.
 Global header
 Create a sticky header with:
 
-OmneVu SVG logo and wordmark;
+ReUrja SVG logo and wordmark;
 
 report label: Responsible Business & Sustainability;
 
@@ -298,7 +298,7 @@ The interface is BRSR-aligned and voluntary.
 Global footer
 Create a substantial but clean footer containing:
 
-OmneVu logo and a short responsible-business statement;
+ReUrja logo and a short responsible-business statement;
 
 report navigation;
 
@@ -314,11 +314,11 @@ disclosure-status notice;
 
 copyright;
 
-privacy and terms links pointing to the existing OmneVu pages;
+privacy and terms links pointing to the existing public documents;
 
 "Back to top" control.
 
-Do not include social icons because the current OmneVu social links are placeholders.
+Include social icons only when there are verified account links.
 
 Landing page: /brsr
 Hero
@@ -326,11 +326,11 @@ Create an editorial report hero, not a product-marketing hero.
 
 Content:
 
-eyebrow: OMNEVU RESPONSIBLE BUSINESS DISCLOSURE
+eyebrow: REURJA RESPONSIBLE BUSINESS DISCLOSURE
 
 H1: Technology with accountability. Progress with perspective.
 
-description: A BRSR-aligned view of how OmneVu approaches governance, people, responsible technology, stakeholders, and environmental impact.
+description: A BRSR-aligned view of how ReUrja approaches governance, people, responsible technology, stakeholders, and environmental impact.
 
 badge: Demonstration | Data pending validation
 
@@ -361,7 +361,7 @@ Use this copy:
 
 About this disclosure
 
-This microsite organizes OmneVu's responsible-business information using the structure of India's Business Responsibility and Sustainability Reporting framework. It is intended to improve transparency and prepare company information for validation, governance review, and future reporting.
+This microsite organizes ReUrja's responsible-business information using the structure of India's Business Responsibility and Sustainability Reporting framework. It is intended to improve transparency and prepare company information for validation, governance review, and future reporting.
 
 Primary report cards
 Create a three-card row:
@@ -542,7 +542,7 @@ Call to action
 
 "Attach assurance statement"
 
-open a non-functional informational modal explaining that a validated assurance document must be supplied by OmneVu.
+open a non-functional informational modal explaining that a validated assurance document must be supplied by ReUrja.
 
 Section A page: /brsr/general-disclosures
 Create:
@@ -576,11 +576,11 @@ Registered office: 5, Prabhas, Sahakar Nagar-2, Pune, Maharashtra, India
 
 Corporate address: Pending validation
 
-Email: omnevu@gmail.com
+Email: [Reporting team](mailto:omnevu@gmail.com)
 
 Telephone: Pending validation
 
-Website: https://www.omnevu.com/
+Website: [ReUrja.com](https://reurja.com/)
 
 Financial year: Pending confirmation
 
@@ -1063,7 +1063,7 @@ e-waste;
 
 supplier emissions.
 
-This planning note must not imply that OmneVu has measured these categories.
+This planning note must not imply that ReUrja has measured these categories.
 
 Principle 7 page: /brsr/principle/7
 Title: Responsible Public Policy
@@ -1144,7 +1144,7 @@ Information beyond legal requirements and satisfaction surveys
 
 Data breaches and personal-information impact
 
-For OmneVu, make privacy, cybersecurity, service continuity, customer support, and responsible product information the primary UX themes. Do not claim that policies or controls exist unless supplied. Link the existing OmneVu privacy page only as an existing public document, with status "Public document available; BRSR mapping pending review."
+For ReUrja, make privacy, cybersecurity, service continuity, customer support, and responsible product information the primary UX themes. Do not claim that policies or controls exist unless supplied. Link the privacy notice as a public document, with status "Public document available; BRSR mapping pending review."
 
 Downloads page: /brsr/downloads
 Create sections for:
@@ -1516,11 +1516,11 @@ no fake ratings, founding date, employee count, or legal identifier.
 
 Suggested home title:
 
-OmneVu Responsible Business & Sustainability Disclosure
+ReUrja Responsible Business & Sustainability Disclosure
 
 Suggested description:
 
-Explore OmneVu's BRSR-aligned approach to governance, responsible technology, people, stakeholders, consumers, and environmental impact.
+Explore ReUrja's BRSR-aligned approach to governance, responsible technology, people, stakeholders, consumers, and environmental impact.
 
 Quality and acceptance criteria
 Before considering the build complete, ensure:
@@ -1551,7 +1551,7 @@ Print view expands all disclosures and removes nonessential navigation.
 
 Dark and light content surfaces have accessible contrast.
 
-The design is recognizably OmneVu but does not look like the current default Material UI site.
+The design is recognizably ReUrja but does not look like the current default Material UI site.
 
 The design does not copy HUL branding or proprietary content.
 
@@ -1598,7 +1598,7 @@ Do not stop after generating the homepage. Build the complete routed microsite a
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://omnevu-impact-hub.lovable.app
+**Live app**: [ReUrja BRSR](https://omnevu-impact-hub.lovable.app)
 
 ## Build with Lovable
 

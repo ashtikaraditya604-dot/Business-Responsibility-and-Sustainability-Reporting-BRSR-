@@ -2,9 +2,9 @@
  * Central editorial image registry.
  *
  * NOTE FOR THE COMPANY: every image below is an *editorial placeholder* sourced
- * from royalty-free libraries (Unsplash). None of them depict OmneVu people,
+ * from royalty-free libraries (Unsplash). None of them depict ReUrja people,
  * offices, customers or facilities, and none of them may be read as evidence for
- * any disclosure. They must be replaced with approved OmneVu photography before
+ * any disclosure. They must be replaced with approved ReUrja photography before
  * public release. No third-party corporate assets are used.
  *
  * Components must reference keys from this registry rather than embedding URLs.

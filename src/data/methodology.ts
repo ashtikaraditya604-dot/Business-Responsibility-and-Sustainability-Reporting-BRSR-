@@ -11,7 +11,7 @@ export const methodologySections: MethodologySection[] = [
     id: "approach",
     title: "Reporting approach",
     status: "publicly-verified",
-    body: "This microsite organises OmneVu responsible-business information using the structure of India's Business Responsibility and Sustainability Reporting (BRSR) framework. It is a voluntary, BRSR-aligned disclosure interface and is not an official listed-entity filing. Question numbering follows the framework so that validated company information can replace demonstration content without restructuring the report.",
+    body: "This microsite organises ReUrja responsible-business information using the structure of India's Business Responsibility and Sustainability Reporting (BRSR) framework. It is a voluntary, BRSR-aligned disclosure interface and is not an official listed-entity filing. Question numbering follows the framework so that validated company information can replace demonstration content without restructuring the report.",
     fields: [
       { label: "Framework", value: "BRSR structure aligned to the NGRBC principles" },
       { label: "Reporting status", value: "Demonstration — data pending validation" },
@@ -22,7 +22,7 @@ export const methodologySections: MethodologySection[] = [
     id: "boundary",
     title: "Reporting boundary",
     status: "pending-validation",
-    body: "The reporting entity is Digilytics Systems LLP, operating publicly as OmneVu. Whether disclosures will be made on a standalone or consolidated basis, and which locations and services fall within the boundary, must be confirmed by the company before publication.",
+    body: "The reporting entity is Digilytics Systems LLP, operating publicly as ReUrja. Whether disclosures will be made on a standalone or consolidated basis, and which locations and services fall within the boundary, must be confirmed by the company before publication.",
     fields: [
       { label: "Reporting entity", value: "Digilytics Systems LLP" },
       { label: "Basis (standalone or consolidated)", value: "Pending validation" },

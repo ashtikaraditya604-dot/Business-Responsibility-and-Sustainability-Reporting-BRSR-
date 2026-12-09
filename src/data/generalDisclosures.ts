@@ -123,7 +123,7 @@ export const generalDisclosureGroups: DisclosureGroup[] = [
     roman: "I",
     title: "Details of the entity",
     intro:
-      "Identity, contact and reporting-boundary details. Only information published on the OmneVu public website is marked as publicly verified.",
+      "Identity, contact and reporting-boundary details. Only information backed by a public company source is marked as publicly verified.",
     disclosures: [
       base("A-I-1", "A.I", "Entity details", "Details of the listed entity.", {
         table: {
@@ -147,7 +147,7 @@ export const generalDisclosureGroups: DisclosureGroup[] = [
     roman: "II",
     title: "Products and services",
     intro:
-      "Business activities and product families. Product names are drawn from the public OmneVu website; turnover shares and NIC codes have not been supplied.",
+      "Business activities and product families. Product names are drawn from public company information; turnover shares and NIC codes have not been supplied.",
     disclosures: [
       base("A-II-16", "A.II.16", "Business activities accounting for 90% of turnover", "Details of business activities (accounting for 90% of the turnover).", {
         table: {

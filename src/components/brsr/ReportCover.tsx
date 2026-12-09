@@ -1,4 +1,5 @@
 import { PRINCIPLES } from "@/data/report";
+import reurjaMark from "./reurja-mark.svg";
 
 const THEME_LABELS = [
   { label: "Governance", angle: -90 },
@@ -9,7 +10,7 @@ const THEME_LABELS = [
 ];
 
 /**
- * OmneVu OV mark orbited by the nine NGRBC principle nodes.
+ * ReUrja mark orbited by the nine NGRBC principle nodes.
  * Framework illustration only — it carries no metrics.
  *
  * `subtle` renders the restrained overlay version used on the photographic
@@ -36,7 +37,7 @@ export function ReportCover({ subtle = false }: { subtle?: boolean }) {
         viewBox="0 0 360 360"
         className="orbit-in relative size-full"
         role="img"
-        aria-label="OmneVu reporting framework: the OV mark encircled by the nine NGRBC principles across governance, people, planet, product and trust."
+        aria-label="ReUrja reporting framework with nine NGRBC principles across governance, people, planet, product and trust."
       >
         <defs>
           <linearGradient id={`cover-ring-${subtle ? "s" : "f"}`} x1="0" y1="0" x2="1" y2="1">
@@ -101,9 +102,7 @@ export function ReportCover({ subtle = false }: { subtle?: boolean }) {
         })}
 
         <circle cx="180" cy="180" r="52" fill={nodeFill} stroke={subtle ? "rgba(26,175,193,0.55)" : "#1478b8"} strokeWidth="1.25" />
-        <circle cx="168" cy="174" r="13" fill="none" stroke={subtle ? "rgba(240,247,251,0.88)" : "#e7f0f6"} strokeWidth="3.5" />
-        <path d="M182 166 L192 194 L202 166" fill="none" stroke="#ed8b43" strokeWidth="3.5" strokeLinecap="square" />
-        <path d="M158 200 h44" stroke="#239a64" strokeWidth="3" strokeLinecap="square" />
+        <image href={reurjaMark} x="151" y="151" width="58" height="58" />
       </svg>
     </div>
   );

@@ -8,16 +8,16 @@ import { PRINCIPLES } from "@/data/report";
 export const Route = createFileRoute("/brsr/assurance")({
   head: () => ({
     meta: [
-      { title: "Assurance and Data Status — OmneVu BRSR Report" },
+      { title: "Assurance and Data Status — ReUrja BRSR Report" },
       {
         name: "description",
         content:
-          "Assurance scope, evidence handling and data-readiness status for every section of the OmneVu BRSR-aligned report.",
+          "Assurance scope, evidence handling and data-readiness status for every section of the ReUrja BRSR-aligned report.",
       },
-      { property: "og:title", content: "Assurance and Data Status — OmneVu BRSR" },
+      { property: "og:title", content: "Assurance and Data Status — ReUrja BRSR" },
       {
         property: "og:description",
-        content: "How OmneVu disclosures are sourced, validated and assured, and what is not yet available.",
+        content: "How ReUrja disclosures are sourced, validated and assured, and what is not yet available.",
       },
       { property: "og:type", content: "article" },
       { property: "og:url", content: "/brsr/assurance" },
@@ -74,8 +74,8 @@ function AssurancePage() {
             appointed and completed, every indicator is labelled "Assurance not supplied".
           </p>
           <DataTable
-            exportName="omnevu-brsr-assurance-scope"
-            exportMeta={["OmneVu BRSR — assurance scope", "Status: no assurance engagement in place"]}
+            exportName="reurja-brsr-assurance-scope"
+            exportMeta={["ReUrja BRSR — assurance scope", "Status: no assurance engagement in place"]}
             table={{
               caption: "Assurance engagement details",
               columns: [
@@ -96,8 +96,8 @@ function AssurancePage() {
             rather than filled with estimates or zeros.
           </p>
           <DataTable
-            exportName="omnevu-brsr-data-readiness"
-            exportMeta={["OmneVu BRSR — data readiness by section"]}
+            exportName="reurja-brsr-data-readiness"
+            exportMeta={["ReUrja BRSR — data readiness by section"]}
             table={{
               caption: "Data readiness by section",
               columns: [

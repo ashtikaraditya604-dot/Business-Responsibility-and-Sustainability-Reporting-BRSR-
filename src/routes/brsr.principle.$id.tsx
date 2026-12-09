@@ -15,9 +15,9 @@ export const Route = createFileRoute("/brsr/principle/$id")({
   },
   head: ({ params, loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Principle not found — OmneVu BRSR" }, { name: "robots", content: "noindex" }] };
+      return { meta: [{ title: "Principle not found — ReUrja BRSR" }, { name: "robots", content: "noindex" }] };
     }
-    const title = `Principle ${loaderData.number}: ${loaderData.title} — OmneVu BRSR`;
+    const title = `Principle ${loaderData.number}: ${loaderData.title} — ReUrja BRSR`;
     return {
       meta: [
         { title },

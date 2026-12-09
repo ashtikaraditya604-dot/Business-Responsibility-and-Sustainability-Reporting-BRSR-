@@ -1,13 +1,13 @@
 import type { PrincipleMeta } from "./types";
 
 export const report = {
-  brand: "OmneVu",
+  brand: "ReUrja",
   legalEntity: "Digilytics Systems LLP",
   entityDescription:
-    "OmneVu is a team of software engineers and architects building SaaS solutions for B2B and B2C customers.",
+    "ReUrja is a team of software engineers and architects building SaaS solutions for B2B and B2C customers.",
   registeredOffice: "5, Prabhas, Sahakar Nagar-2, Pune, Maharashtra, India",
   email: "omnevu@gmail.com",
-  website: "https://www.omnevu.com/",
+  website: "https://reurja.com/",
   privacyUrl: "https://www.omnevu.com/privacy",
   termsUrl: "https://www.omnevu.com/terms",
   reportingYearLabel: "FY 2025-26",
@@ -35,7 +35,7 @@ export const report = {
   proposedMaterialTopics: [
     {
       title: "Data privacy and cybersecurity",
-      note: "Protection of customer and end-user information across OmneVu SaaS products.",
+      note: "Protection of customer and end-user information across ReUrja SaaS products.",
     },
     {
       title: "Ethical product development",

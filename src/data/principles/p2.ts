@@ -44,7 +44,7 @@ export const p2: PrincipleContent = {
         "Describe the processes in place to safely reclaim your products for reusing, recycling and disposing at the end of life, for plastics, e-waste, hazardous waste and other waste.",
       status: "applicability-review",
       applicabilityReason:
-        "OmneVu products are delivered as software. Any reclaim obligation would relate to hardware used by the company; no validated process has been supplied.",
+        "ReUrja products are delivered as software. Any reclaim obligation would relate to hardware used by the company; no validated process has been supplied.",
     }),
     pendingDisclosure({
       id: "P2-E4",

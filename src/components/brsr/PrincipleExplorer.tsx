@@ -118,6 +118,12 @@ export function PrincipleExplorer() {
                   <Link
                     to="/brsr/principle/$id"
                     params={{ id: String(p.number) }}
+                    search={(prev) => ({
+                      reportId:
+                        typeof prev.reportId === "string"
+                          ? prev.reportId
+                          : undefined,
+                    })}
                     className="group/link mt-4 inline-flex items-center gap-2 text-[0.95rem] font-semibold text-[color:var(--accent)]"
                   >
                     <span className="link-draw">Explore principle {p.number}</span>

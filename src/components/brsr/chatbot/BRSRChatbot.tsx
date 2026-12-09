@@ -3,6 +3,7 @@ import {
   findPublicBRSRAnswer,
 } from "@/lib/brsrChatbotService";
 import { useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import {
   Bot,
   X,
@@ -19,8 +20,7 @@ import {
   serverTimestamp,
   where,
 } from "firebase/firestore";
-import { GoogleAuthProvider, signInWithPopup } from "firebase/auth";
-import { auth, firestore } from "@/lib/firebase.config";
+import { firestore } from "@/lib/firebase.config";
 
 const UNANSWERED_COLLECTION =
   "chatbot_management/config/unanswered_questions";
@@ -41,11 +41,11 @@ function normalizeQuestion(question: string): string {
 
 export function BRSRChatbot() {
   const { isLoggedIn, loading, user } = useAuth();
+  const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const [signingIn, setSigningIn] = useState(false);
 
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -54,36 +54,6 @@ export function BRSRChatbot() {
       text: "Hello! I'm your BRSR assistant. You can ask me about BRSR and the application's basic features. Sign in to explore more topics.",
     },
   ]);
-
-  // Open Google sign-in and ask the user to select an account.
-  const handleGoogleSignIn = async () => {
-    if (signingIn) return;
-
-    setSigningIn(true);
-
-    try {
-      const provider = new GoogleAuthProvider();
-
-      provider.setCustomParameters({
-        prompt: "select_account",
-      });
-
-      await signInWithPopup(auth, provider);
-    } catch (error) {
-      console.error("Google sign-in failed:", error);
-
-      setMessages((previous) => [
-        ...previous,
-        {
-          id: Date.now(),
-          sender: "bot",
-          text: "Google sign-in could not be completed. Please try again.",
-        },
-      ]);
-    } finally {
-      setSigningIn(false);
-    }
-  };
 
   const saveUnansweredQuestion = async (question: string) => {
     // Never save guest questions to Firestore.
@@ -256,15 +226,12 @@ export function BRSRChatbot() {
             {!loading && !isLoggedIn && (
               <button
                 type="button"
-                onClick={() => void handleGoogleSignIn()}
-                disabled={signingIn}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#35A6D8] px-4 py-3 text-sm font-semibold text-white hover:bg-[#278DBB] disabled:cursor-not-allowed disabled:opacity-60"
+                onClick={() => void navigate({ to: "/brsr/login" })}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#35A6D8] px-4 py-3 text-sm font-semibold text-white hover:bg-[#278DBB]"
               >
                 <LogIn className="size-4" />
 
-                {signingIn
-                  ? "Opening Google sign-in..."
-                  : "Sign in for more features"}
+                Sign in for more features
               </button>
             )}
           </div>
