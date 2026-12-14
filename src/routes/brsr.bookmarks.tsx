@@ -6,13 +6,13 @@ import { useBookmarks } from "@/lib/bookmarks";
 export const Route = createFileRoute("/brsr/bookmarks")({
   head: () => ({
     meta: [
-      { title: "Saved disclosures — OmneVu Responsibility Report" },
+      { title: "Saved disclosures — ReUrja Responsibility Report" },
       {
         name: "description",
         content:
-          "Your saved BRSR disclosures from the OmneVu responsibility report, stored in this browser for quick return.",
+          "Your saved BRSR disclosures from the ReUrja responsibility report, stored in this browser for quick return.",
       },
-      { property: "og:title", content: "Saved disclosures — OmneVu BRSR" },
+      { property: "og:title", content: "Saved disclosures — ReUrja BRSR" },
       { property: "og:description", content: "Return to the disclosures you bookmarked while reading the report." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

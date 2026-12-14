@@ -10,14 +10,14 @@ import { report } from "@/data/report";
 export const Route = createFileRoute("/brsr/general-disclosures")({
   head: () => ({
     meta: [
-      { title: "Section A: General Disclosures — OmneVu BRSR Report" },
+      { title: "Section A: General Disclosures — ReUrja BRSR Report" },
       {
         name: "description",
         content:
-          "Section A of the OmneVu BRSR-aligned report: entity details, products and services, operations, employees, holdings, CSR and complaint disclosures.",
+          "Section A of the ReUrja BRSR-aligned report: entity details, products and services, operations, employees, holdings, CSR and complaint disclosures.",
       },
-      { property: "og:title", content: "Section A: General Disclosures — OmneVu BRSR" },
-      { property: "og:description", content: "Entity, operations, workforce and transparency disclosures for OmneVu." },
+      { property: "og:title", content: "Section A: General Disclosures — ReUrja BRSR" },
+      { property: "og:description", content: "Entity, operations, workforce and transparency disclosures for ReUrja." },
       { property: "og:type", content: "article" },
       { property: "og:url", content: "/brsr/general-disclosures" },
       { name: "twitter:card", content: "summary_large_image" },

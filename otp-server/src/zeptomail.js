@@ -3,7 +3,7 @@ function isConfigured() {
 }
 
 async function sendOtpEmail({ email, otp, expiryMinutes }) {
-  const product = process.env.OTP_PRODUCT_NAME || 'OmneVu BRSR';
+  const product = process.env.OTP_PRODUCT_NAME || 'ReUrja BRSR';
   const fromName = process.env.ZEPTO_FROM_NAME || product;
   const mins = Number(expiryMinutes) || 5;
   const response = await fetch(process.env.ZEPTO_API_URL, {

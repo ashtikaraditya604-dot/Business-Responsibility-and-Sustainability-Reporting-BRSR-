@@ -8,7 +8,7 @@ const meta = getPrinciple(P)!;
 export const p1: PrincipleContent = {
   meta,
   intro:
-    "Integrity disclosures cover ethics training, legal proceedings, anti-bribery arrangements, conflicts of interest and corrective action. OmneVu has not yet supplied validated records for any indicator on this Principle.",
+    "Integrity disclosures cover ethics training, legal proceedings, anti-bribery arrangements, conflicts of interest and corrective action. ReUrja has not yet supplied validated records for any indicator on this Principle.",
   essential: [
     pendingDisclosure({
       id: "P1-E1",

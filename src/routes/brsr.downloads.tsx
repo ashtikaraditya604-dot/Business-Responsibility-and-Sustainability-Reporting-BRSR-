@@ -11,13 +11,13 @@ import { downloadCsv, tableToCsv } from "@/lib/csv";
 export const Route = createFileRoute("/brsr/downloads")({
   head: () => ({
     meta: [
-      { title: "Downloads and Data Exports — OmneVu BRSR Report" },
+      { title: "Downloads and Data Exports — ReUrja BRSR Report" },
       {
         name: "description",
-        content: "Export the OmneVu BRSR disclosure register as CSV and review the status of report files and policies.",
+        content: "Export the ReUrja BRSR disclosure register as CSV and review the status of report files and policies.",
       },
-      { property: "og:title", content: "Downloads and Data Exports — OmneVu BRSR" },
-      { property: "og:description", content: "CSV exports of the OmneVu BRSR disclosure register and document status." },
+      { property: "og:title", content: "Downloads and Data Exports — ReUrja BRSR" },
+      { property: "og:description", content: "CSV exports of the ReUrja BRSR disclosure register and document status." },
       { property: "og:type", content: "article" },
       { property: "og:url", content: "/brsr/downloads" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -31,8 +31,8 @@ const documents = [
   { name: "Full BRSR report (PDF)", status: "Not yet published — pending company validation" },
   { name: "Independent assurance statement", status: "Not supplied — no engagement in place" },
   { name: "Policy set referenced in Section B", status: "Not supplied" },
-  { name: "Privacy notice", status: "Published on the OmneVu website" },
-  { name: "Terms of use", status: "Published on the OmneVu website" },
+  { name: "Privacy notice", status: "Public document available" },
+  { name: "Terms of use", status: "Public document available" },
 ];
 
 function DownloadsPage() {
@@ -60,7 +60,7 @@ function DownloadsPage() {
       ),
     ];
     downloadCsv(
-      "omnevu-brsr-disclosure-register",
+      "reurja-brsr-disclosure-register",
       tableToCsv(
         {
           columns: [
@@ -73,7 +73,7 @@ function DownloadsPage() {
           ],
           rows,
         },
-        [`OmneVu BRSR disclosure register — ${report.reportingYearLabel}`, report.notice],
+        [`ReUrja BRSR disclosure register — ${report.reportingYearLabel}`, report.notice],
       ),
     );
   };

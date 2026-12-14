@@ -16,7 +16,7 @@ import {
 
 import { ThemeToggle } from "./ThemeToggle";
 import { useBookmarks } from "@/lib/bookmarks";
-import { OmneVuLogo } from "./OmneVuLogo";
+import { ReUrjaLogo } from "./ReUrjaLogo";
 import { SearchDialog } from "./SearchDialog";
 import { PRINCIPLES, report } from "@/data/report";
 import { useAuth } from "@/context/AuthContext";
@@ -65,7 +65,8 @@ export function SiteHeader() {
       ? String(search.reportId || "")
       : "";
 
-  const isReportOpen = Boolean(reportId);
+  const activeReportId = reportId || identity?.reportId || "";
+  const isReportOpen = Boolean(activeReportId);
 
   const { items: bookmarks } = useBookmarks();
   const { user, logout, isAppAdmin, isSuperAdmin } = useAuth();
@@ -205,7 +206,7 @@ export function SiteHeader() {
           })}
           className="flex shrink-0 items-center gap-3 text-foreground"
         >
-          <OmneVuLogo size={34} />
+          <ReUrjaLogo size={34} />
 
           <span className="hidden border-l border-border pl-3.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:block">
             BRSR

@@ -153,7 +153,7 @@ function addFooter(doc: jsPDF, generatedAt: string): void {
     doc.setTextColor(100, 100, 100);
 
     doc.text(
-      "Report generated using OmneVu.com platform",
+      "Report generated using the ReUrja platform",
       MARGIN_LEFT,
       PAGE_HEIGHT - 9,
     );

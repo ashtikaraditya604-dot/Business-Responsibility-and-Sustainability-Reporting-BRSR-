@@ -25,7 +25,7 @@ export const Route = createFileRoute("/brsr/executive-summary")({
   head: () => ({
     meta: [
       {
-        title: "BRSR Report — OmneVu Responsibility Report",
+        title: "BRSR Report — ReUrja Responsibility Report",
       },
       {
         name: "description",
@@ -34,7 +34,7 @@ export const Route = createFileRoute("/brsr/executive-summary")({
       },
       {
         property: "og:title",
-        content: "BRSR Report — OmneVu Responsibility Report",
+        content: "BRSR Report — ReUrja Responsibility Report",
       },
       {
         property: "og:description",

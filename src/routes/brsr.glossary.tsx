@@ -7,13 +7,13 @@ import { glossary } from "@/lib/glossary";
 export const Route = createFileRoute("/brsr/glossary")({
   head: () => ({
     meta: [
-      { title: "Glossary of BRSR terms — OmneVu Responsibility Report" },
+      { title: "Glossary of BRSR terms — ReUrja Responsibility Report" },
       {
         name: "description",
         content:
-          "Plain-language definitions of the BRSR, NGRBC and assurance terminology used across the OmneVu responsibility report.",
+          "Plain-language definitions of the BRSR, NGRBC and assurance terminology used across the ReUrja responsibility report.",
       },
-      { property: "og:title", content: "Glossary of BRSR terms — OmneVu" },
+      { property: "og:title", content: "Glossary of BRSR terms — ReUrja" },
       { property: "og:description", content: "Definitions of reporting, assurance and disclosure terminology used in this report." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary_large_image" },

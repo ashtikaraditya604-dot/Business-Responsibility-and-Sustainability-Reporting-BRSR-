@@ -10,7 +10,7 @@ export const p6: PrincipleContent = {
   intro:
     "Environmental disclosures cover energy, water, emissions, waste, compliance and value-chain impacts. No metered or supplier-verified environmental data has been supplied, so metric tables are shown as empty structures and charts remain in an awaiting-data state.",
   methodologyNote:
-    "Boundary planning note (not a measurement claim). For a software entity the following categories would need to be scoped before any figure is reported: purchased electricity for offices; cloud and hosting service usage where the supplier publishes allocation data; employee business travel; commuting; purchased end-user devices; e-waste from retired hardware; and other supplier emissions. OmneVu has not measured any of these categories.",
+    "Boundary planning note (not a measurement claim). For a software entity the following categories would need to be scoped before any figure is reported: purchased electricity for offices; cloud and hosting service usage where the supplier publishes allocation data; employee business travel; commuting; purchased end-user devices; e-waste from retired hardware; and other supplier emissions. ReUrja has not measured any of these categories.",
   essential: [
     pendingDisclosure({
       id: "P6-E1",

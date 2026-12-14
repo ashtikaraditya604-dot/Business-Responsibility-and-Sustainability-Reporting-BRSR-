@@ -8,7 +8,7 @@ const meta = getPrinciple(P)!;
 export const p9: PrincipleContent = {
   meta,
   intro:
-    "For a SaaS business, responsible consumer engagement centres on privacy, cybersecurity, service continuity, support quality and clear product information. The OmneVu privacy page is an existing public document; no controls, policies or complaint records have been validated for BRSR reporting.",
+    "For a SaaS business, responsible consumer engagement centres on privacy, cybersecurity, service continuity, support quality and clear product information. A public privacy notice is available; no controls, policies or complaint records have been validated for BRSR reporting.",
   methodologyNote:
     "Cybersecurity and privacy indicators must be answered from validated records: the applicable policy set, its approval, incident and breach registers, customer notification procedures and service-availability records. Nothing on this page should be read as a statement that a specific control exists.",
   essential: [
@@ -101,7 +101,7 @@ export const p9: PrincipleContent = {
         "Does the entity have a framework / policy on cyber security and risks related to data privacy? If available, provide a web link of the policy.",
       responseType: "policy",
       // narrative:
-      //   "A public privacy page is published on the OmneVu website. Status: Public document available; BRSR mapping pending review. No statement is made here about the existence or effectiveness of a cyber security framework.",
+      //   "A public privacy notice is available. Status: Public document available; BRSR mapping pending review. No statement is made here about the existence or effectiveness of a cyber security framework.",
       emptyStateHint:
         "Required: the applicable policy set, approval authority and date, scope, review cadence and publication link.",
     }),
@@ -124,7 +124,7 @@ export const p9: PrincipleContent = {
       title: "Channels for information about products and services",
       question:
         "Channels / platforms where information on products and services of the entity can be accessed (provide web link, if available).",
-      // narrative: `Public product information is available on the OmneVu website (${report.website}). Completeness of channel mapping is pending validation.`,
+      // narrative: `Public product information is available from public company sources. Completeness of channel mapping is pending validation.`,
       status: "pending-validation",
     }),
     pendingDisclosure({

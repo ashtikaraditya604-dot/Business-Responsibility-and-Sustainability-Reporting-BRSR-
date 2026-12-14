@@ -1,4 +1,4 @@
-/** Topic accent per NGRBC principle. Values mirror the OmneVu brand scale in styles.css. */
+/** Topic accent per NGRBC principle. Values mirror the ReUrja brand scale in styles.css. */
 export type PrincipleAccent = {
   /** Accent hex, used through the --accent custom property. */
   color: string;

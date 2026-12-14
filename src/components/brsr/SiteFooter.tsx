@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUp } from "lucide-react";
-import { OmneVuLogo } from "./OmneVuLogo";
+import { ReUrjaLogo } from "./ReUrjaLogo";
 import { PRINCIPLES, report } from "@/data/report";
 
 export function SiteFooter() {
@@ -52,7 +52,7 @@ export function SiteFooter() {
       <footer data-site-footer className="band-dark border-t border-border">
         <div className="mx-auto grid max-w-[90rem] gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:px-8">
           <div className="min-w-0">
-            <OmneVuLogo size={32} />
+            <ReUrjaLogo />
 
             <p className="mt-4 max-w-sm text-[0.95rem] leading-relaxed text-muted-foreground">
               {report.legalEntity}, operating as {report.brand}. A BRSR-aligned voluntary disclosure structure built
@@ -72,7 +72,7 @@ export function SiteFooter() {
                   className="underline underline-offset-2 hover:text-primary"
                   href={`mailto:${report.email}`}
                 >
-                  {report.email}
+                  Email the reporting team
                 </a>
               </p>
 
@@ -82,7 +82,7 @@ export function SiteFooter() {
                   href={report.website}
                   rel="noreferrer"
                 >
-                  {report.website}
+                  ReUrja.com
                 </a>
               </p>
             </address>

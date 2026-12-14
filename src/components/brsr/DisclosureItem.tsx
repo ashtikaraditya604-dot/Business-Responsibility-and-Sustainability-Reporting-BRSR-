@@ -858,9 +858,9 @@ useEffect(() => {
             key={i}
             table={table}
             disclosureId={disclosure.id}
-            exportName={`omnevu-brsr-${disclosure.number}-${table.caption ?? "table"}`}
+            exportName={`reurja-brsr-${disclosure.number}-${table.caption ?? "table"}`}
             exportMeta={[
-              `OmneVu BRSR-aligned disclosure ${disclosure.number} — ${disclosure.title}`,
+              `ReUrja BRSR-aligned disclosure ${disclosure.number} — ${disclosure.title}`,
               `Context: ${contextLabel}`,
               "Status: data pending company validation. Blank or 'Pending' cells are not zero values.",
             ]}

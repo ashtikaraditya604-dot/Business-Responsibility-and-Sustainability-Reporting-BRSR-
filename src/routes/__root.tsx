@@ -86,19 +86,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "BRSR" },
       { name: "description", content: "BRSR-aligned responsible business reporting" },
-      { name: "author", content: "OmneVu" },
+      { name: "author", content: "ReUrja" },
       { property: "og:title", content: "BRSR" },
       { property: "og:description", content: "BRSR-aligned responsible business reporting" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@OmneVu" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.svg?v=reurja", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://api.fontshare.com" },
       {
         rel: "stylesheet",

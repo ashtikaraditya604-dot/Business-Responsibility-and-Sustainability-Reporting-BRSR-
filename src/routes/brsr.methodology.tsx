@@ -6,14 +6,14 @@ import { definitions, methodologySections } from "@/data/methodology";
 export const Route = createFileRoute("/brsr/methodology")({
   head: () => ({
     meta: [
-      { title: "Methodology and Definitions — OmneVu BRSR Report" },
+      { title: "Methodology and Definitions — ReUrja BRSR Report" },
       {
         name: "description",
         content:
-          "Reporting boundary, data collection, calculation basis, data quality, assurance and BRSR definitions used in the OmneVu report.",
+          "Reporting boundary, data collection, calculation basis, data quality, assurance and BRSR definitions used in the ReUrja report.",
       },
-      { property: "og:title", content: "Methodology and Definitions — OmneVu BRSR" },
-      { property: "og:description", content: "How the OmneVu BRSR-aligned report is prepared, validated and defined." },
+      { property: "og:title", content: "Methodology and Definitions — ReUrja BRSR" },
+      { property: "og:description", content: "How the ReUrja BRSR-aligned report is prepared, validated and defined." },
       { property: "og:type", content: "article" },
       { property: "og:url", content: "/brsr/methodology" },
       { name: "twitter:card", content: "summary_large_image" },
