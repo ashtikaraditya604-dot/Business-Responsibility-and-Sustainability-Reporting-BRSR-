@@ -44,8 +44,9 @@
 // });
 
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { loadEnv, type ConfigEnv } from "vite";
 
-export default defineConfig({
+const appConfig = defineConfig({
   nitro: {
     preset: "node-server",
   },
@@ -72,3 +73,15 @@ export default defineConfig({
     },
   },
 });
+
+export default async (env: ConfigEnv) => {
+  const config = await appConfig(env);
+  const siteKey = loadEnv(env.mode, process.cwd(), "REACT_APP_SITE_KEY")["REACT_APP_SITE_KEY"];
+  return {
+    ...config,
+    define: {
+      ...config.define,
+      "import.meta.env.REACT_APP_SITE_KEY": JSON.stringify(siteKey ?? ""),
+    },
+  };
+};

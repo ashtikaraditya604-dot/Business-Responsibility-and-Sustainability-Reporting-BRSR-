@@ -1,7 +1,14 @@
 import { auth } from "@/lib/firebase.config";
 
-const configuredApiBase = import.meta.env.VITE_OTP_API_URL?.trim();
-const API_BASE = (configuredApiBase || (import.meta.env.DEV ? "http://localhost:5001" : "")).replace(/\/+$/, "");
+const configuredApiBase = import.meta.env.VITE_OTP_API_URL?.trim().replace(/\/+$/, "");
+const isLoopbackApi = /^https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?:[:/]|$)/i.test(
+  configuredApiBase ?? "",
+);
+const API_BASE = import.meta.env.DEV
+  ? configuredApiBase || "http://localhost:5001"
+  : isLoopbackApi
+    ? undefined
+    : configuredApiBase;
 
 type OtpVerifyResponse = {
   verified: true;

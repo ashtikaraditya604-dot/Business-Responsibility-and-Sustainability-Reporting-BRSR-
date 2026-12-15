@@ -20,7 +20,7 @@ The login page supports both Google sign-in and email one-time codes. OTPs are g
 
 - `OTP_PEPPER`: a unique random value with at least 32 characters. The server stores only HMAC hashes of codes.
 - OTP request throttling can be tuned with `OTP_MAX_SENDS_PER_WINDOW` (default 5 per 30 minutes), `OTP_SEND_WINDOW_MINUTES` (default 30), `OTP_RESEND_COOLDOWN_SECONDS` (default 60), and `OTP_EXTENDED_COOLDOWN_MINUTES` (default 5). Keep conservative settings in production; the local `otp-server/.env` can set a higher send limit while debugging.
-- `RECAPTCHA_SECRET_KEY`: server-side secret matching the existing `VITE_RECAPTCHA_SITE_KEY`. The Google reCAPTCHA response is checked before sending a code.
+- `RECAPTCHA_SECRET_KEY`: server-side secret matching the `REACT_APP_SITE_KEY` set for that instance. The Google reCAPTCHA response is checked before sending a code.
 - ZeptoMail: set the API URL, send token, and a sender address on a verified domain. The colleague's Aalay sender configuration belongs to their product; use the verified sender for BRSR.
 - Firebase Admin: point `GOOGLE_APPLICATION_CREDENTIALS` at the supplied BRSR service-account JSON for local use, or set `FIREBASE_SERVICE_ACCOUNT_BASE64` in the backend hosting environment. Never put service-account JSON or ZeptoMail credentials in the frontend `.env`, source files, or git.
 - `BRSR_SUPERADMIN_EMAILS`: comma-separated list matching `VITE_BRSR_ADMIN_EMAIL1`, `VITE_BRSR_ADMIN_EMAIL2`, and `VITE_BRSR_ADMIN_EMAIL3`.
@@ -34,8 +34,18 @@ Deploy `otp-server` as a Node service with the variables above. One public HTTPS
 
 ## Firebase Google sign-in domains
 
-For the deployed `https://brsr-1.web.app` site, open Firebase Console and select project `brsr-1`. Under **Authentication → Settings → Authorized domains**, add `brsr-1.web.app` (and `brsr-1.firebaseapp.com` if that hosting domain is used). Under **Authentication → Sign-in method**, make sure the Google provider is enabled. Firebase rejects Google popup sign-in with `auth/unauthorized-domain` until the page's host is listed there. This is a Firebase project setting and cannot be fixed by changing frontend code.
+Deploy Hosting with `firebase deploy --only hosting --project brsr-1` or `firebase deploy --only hosting --project brsr-5`. The Hosting predeploy build reads the selected project's web config from Firebase Hosting. Local development and Render builds still get their Firebase settings from Vite environment variables.
 
-The login page also displays a specific setup hint when Firebase returns `auth/unauthorized-domain`. The email OTP option is separate: its “not configured” message means the deployed frontend build lacks `VITE_OTP_API_URL`; deploy the OTP service, set that build variable to its public HTTPS URL, and rebuild/redeploy the frontend.
+For `auth/unauthorized-domain`, confirm the deployed frontend uses the intended Firebase project. In that project, open **Authentication → Settings → Authorized domains** and confirm the site's hostname is listed. Under **Authentication → Sign-in method**, confirm the Google provider is enabled.
+
+The email OTP service needs a publicly reachable URL. If the deployed login page reports that OTP sign-in is unconfigured, set `VITE_OTP_API_URL` to the service's public HTTPS URL and redeploy Hosting. A localhost URL works for local development.
 
 For `auth/custom-token-mismatch`, confirm that every Firebase frontend setting (`apiKey`, `projectId`, `authDomain`, `appId`, storage bucket, and sender ID) comes from the same Firebase web app as the OTP server's Admin service account. Instance 1 must use the `brsr-1` web app config and instance 5 the `brsr-5` config; do not reuse one instance's API key with the other instance's project settings. The OTP service chooses the Firebase project from the requesting origin and scopes each OTP to that project. After changing Vite or OTP service environment variables, rebuild the frontend or restart the OTP service as appropriate.
+
+## Tenant purge on Firebase Hosting
+
+Run the BRSR Node server with `npm run build:render` and `npm start`. For `brsr-5`, build the server with the `brsr-5` Firebase web configuration and the `VITE_BRSR_ADMIN_EMAIL*` settings used by the site. Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the server's runtime environment.
+
+Without `VITE_TENANT_PURGE_API_URL`, the `brsr-1` and `brsr-5` Hosting builds remove tenant records from Firestore and leave uploaded files in Cloudinary. To enable file cleanup, set `VITE_TENANT_PURGE_API_URL` to the server's full HTTPS `/api/brsr/tenant-purge` URL before deploying Hosting. Verify the endpoint by sending a POST with no authorization header. It should return a JSON `401` response without accessing tenant data. The server allows the matching project's default Firebase Hosting domains. Add authorized custom frontend origins to the server's comma-separated `BRSR_TENANT_PURGE_ORIGINS` setting.
+
+If Hosting has a same-origin backend rewrite, set `VITE_TENANT_PURGE_API_URL=/api/brsr/tenant-purge` and place the backend rewrite ahead of the SPA catch-all in `firebase.json`.

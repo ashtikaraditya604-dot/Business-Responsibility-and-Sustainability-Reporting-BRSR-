@@ -98,7 +98,7 @@ function BRSRLogin() {
       const firebaseError = error as { code?: string };
       if (firebaseError.code === "auth/unauthorized-domain") {
         alert(
-          "Google sign-in is not enabled for this website yet. Add brsr-1.web.app to Firebase Console → Authentication → Settings → Authorized domains, then try again.",
+          "Firebase rejected Google sign-in for this site. Ask your workspace administrator to check the site's Firebase project and authorized domains.",
         );
       } else if (firebaseError.code === "auth/popup-blocked") {
         alert("Your browser blocked the Google sign-in popup. Allow popups for this site and try again.");
@@ -528,7 +528,7 @@ function BRSRLogin() {
                 {recaptchaMounted ? (
                   <ReCAPTCHA
                     ref={recaptchaRef}
-                    sitekey={import.meta.env["VITE_RECAPTCHA_SITE_KEY"]}
+                    sitekey={import.meta.env.REACT_APP_SITE_KEY}
                     onChange={(token) => setRecaptchaToken(token)}
                     onExpired={() => setRecaptchaToken(null)}
                     onErrored={() => setRecaptchaToken(null)}

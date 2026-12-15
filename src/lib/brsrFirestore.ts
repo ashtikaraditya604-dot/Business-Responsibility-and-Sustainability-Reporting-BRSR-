@@ -4,6 +4,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   query,
   serverTimestamp,
@@ -12,7 +13,7 @@ import {
   where,
 } from "firebase/firestore";
 
-import { firestore } from "@/lib/firebase.config";
+import { auth, firestore } from "@/lib/firebase.config";
 
 export type EvidenceFile = {
   id: string;
@@ -598,17 +599,25 @@ export async function loadEvidenceFiles(
 // Permanent Tenant Deletion
 // --------------------------------
 
-export async function permanentlyDeleteTenant(
-  tenantId: string,
-): Promise<void> {
-  // 1. Delete the complete tenant folder
-  //    from Cloudinary.
+export const tenantPurgeDeletesCloudinaryFiles =
+  import.meta.env.VITE_TENANT_PURGE_FIRESTORE_ONLY !== true;
+
+async function deleteTenantCloudinaryFiles(tenantId: string, idToken: string): Promise<void> {
+  const configuredUrl = import.meta.env.VITE_TENANT_PURGE_API_URL?.trim();
+  const purgeUrl = new URL(configuredUrl || "/api/brsr/tenant-purge", window.location.origin);
+  if (purgeUrl.origin !== window.location.origin && purgeUrl.protocol !== "https:") {
+    throw new Error("The tenant purge server must use HTTPS.");
+  }
+
+  // Clear files before removing their Firestore records.
   const cloudinaryResponse = await fetch(
-    "/brsr/tenant-purge",
+    purgeUrl,
     {
       method: "POST",
+      redirect: "error",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
       },
       body: JSON.stringify({
         tenantId,
@@ -616,16 +625,34 @@ export async function permanentlyDeleteTenant(
     },
   );
 
-  if (!cloudinaryResponse.ok) {
-    const errorData =
-      await cloudinaryResponse
-        .json()
-        .catch(() => null);
+  const contentType = cloudinaryResponse.headers.get("content-type");
+  if (cloudinaryResponse.ok && contentType?.includes("text/html")) {
+    throw new Error("This deployment has no tenant purge backend. Contact your BRSR administrator.");
+  }
 
+  const cleanupResult = await cloudinaryResponse.json().catch(() => null);
+  if (!cloudinaryResponse.ok || cleanupResult?.success !== true) {
     throw new Error(
-      errorData?.error ||
-      "Failed to delete Cloudinary tenant files.",
+      typeof cleanupResult?.error === "string"
+        ? cleanupResult.error
+        : "The tenant’s file cleanup failed. Check that the app server is running and try again.",
     );
+  }
+}
+
+export async function permanentlyDeleteTenant(tenantId: string): Promise<void> {
+  const user = auth.currentUser;
+  if (!user) throw new Error("Sign in again to permanently delete a tenant.");
+
+  const tenantRef = doc(firestore, "Tenants", tenantId);
+  if (tenantPurgeDeletesCloudinaryFiles) {
+    await deleteTenantCloudinaryFiles(tenantId, await user.getIdToken());
+  } else {
+    const tenant = await getDocFromServer(tenantRef);
+    if (!tenant.exists()) return;
+    if (tenant.data()["status"] !== "marked_for_deletion") {
+      throw new Error("Mark this tenant for deletion before purging it.");
+    }
   }
 
   // 2. Remove this tenant's membership from all users.
@@ -678,11 +705,5 @@ export async function permanentlyDeleteTenant(
   }
 
   // 4. Finally delete the tenant document.
-  const tenantRef = doc(
-    firestore,
-    "Tenants",
-    tenantId,
-  );
-
   await deleteDoc(tenantRef);
 }

@@ -14,7 +14,8 @@ import {
 
 import { firestore } from "@/lib/firebase.config";
 
-import { permanentlyDeleteTenant } from "@/lib/brsrFirestore";
+import { permanentlyDeleteTenant, tenantPurgeDeletesCloudinaryFiles } from "@/lib/brsrFirestore";
+import { handleTenantPurge } from "@/lib/tenantPurge.server";
 
 import {
   RotateCcw,
@@ -42,75 +43,7 @@ export const Route = createFileRoute(
 
   server: {
     handlers: {
-      POST: async ({ request }) => {
-        try {
-          const {
-            deleteDynamicFolderTree,
-          } = await import(
-            "@/lib/cloudinary.server"
-          );
-
-          const body =
-            await request.json();
-
-          const tenantId =
-            body?.tenantId;
-
-          if (
-            typeof tenantId !== "string"
-          ) {
-            return Response.json(
-              {
-                error:
-                  "Missing tenantId.",
-              },
-              {
-                status: 400,
-              },
-            );
-          }
-
-          const tenantFolder =
-            `OmneVu-BRSR/v1/${tenantId}`;
-
-          console.log(
-            "Deleting Cloudinary tenant folder:",
-            tenantFolder,
-          );
-
-          await deleteDynamicFolderTree(
-            tenantFolder,
-          );
-
-          return Response.json({
-            success: true,
-          });
-        } catch (error) {
-          console.error(
-            "Cloudinary tenant deletion failed:",
-            JSON.stringify(
-              error,
-              Object.getOwnPropertyNames(error),
-              2,
-            ),
-          );
-
-          const message =
-            error instanceof Error
-              ? error.message
-              : JSON.stringify(error);
-
-          return Response.json(
-            {
-              error:
-                `Failed to delete Cloudinary tenant files: ${message}`,
-            },
-            {
-              status: 500,
-            },
-          );
-        }
-      },
+      POST: ({ request }) => handleTenantPurge(request),
     },
   },
 });
@@ -236,10 +169,11 @@ function RouteComponent() {
         tenant.tenantId ||
         tenant.id;
 
-      const confirmed =
-        window.confirm(
-          `Are you sure you want to permanently delete "${tenant.tenantName || "this tenant"}"? This action cannot be undone.`,
-        );
+      let confirmation = `Are you sure you want to permanently delete "${tenant.tenantName || "this tenant"}"? This action cannot be undone.`;
+      if (!tenantPurgeDeletesCloudinaryFiles) {
+        confirmation += " Uploaded files will remain in Cloudinary.";
+      }
+      const confirmed = window.confirm(confirmation);
 
       if (!confirmed) {
         return;
@@ -264,7 +198,9 @@ function RouteComponent() {
         );
 
         setError(
-          "Failed to permanently delete tenant. Please try again.",
+          err instanceof Error
+            ? err.message
+            : "Failed to permanently delete tenant. Please try again.",
         );
       } finally {
         setActionTenantId(null);

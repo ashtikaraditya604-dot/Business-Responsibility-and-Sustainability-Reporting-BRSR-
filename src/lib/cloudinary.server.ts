@@ -20,6 +20,11 @@ function getHttpCode(e: any): number | undefined {
     return e?.http_code ?? e?.error?.http_code;
 }
 
+export function isCloudinaryRateLimitError(error: unknown): boolean {
+    const status = getHttpCode(error);
+    return status === 420 || status === 429;
+}
+
 function getErrorMessage(e: any): string {
     if (typeof e === "string") return e;
     return (
@@ -60,21 +65,28 @@ async function deleteAssetIdsInBatches(assetIds: string[]) {
 export async function deleteDynamicFolderTree(
     folderPath: string,
 ): Promise<void> {
-    // 1. Detect folder mode (don't fail the delete if this call fails)
-    let folderMode: string | undefined;
+    let folderMode: "fixed" | "dynamic" = "dynamic";
     try {
         const config = await cloudinary.api.config({ settings: true });
-        folderMode = config?.settings?.folder_mode;
+        if (config.settings?.folder_mode === "fixed") folderMode = "fixed";
     } catch (error) {
+        if (isCloudinaryRateLimitError(error)) throw error;
         console.warn(
             "Could not read Cloudinary folder mode, assuming dynamic:",
             getErrorMessage(error),
         );
     }
 
+    await deleteFolderTree(folderPath, folderMode);
+}
+
+async function deleteFolderTree(
+    folderPath: string,
+    assets: "fixed" | "dynamic" | "already-removed",
+): Promise<void> {
     // 2. Delete assets in this folder
     try {
-        if (folderMode === "fixed") {
+        if (assets === "fixed") {
             for (const resourceType of ["image", "video", "raw"] as const) {
                 let cursor: string | undefined;
                 do {
@@ -96,8 +108,7 @@ export async function deleteDynamicFolderTree(
                     cursor = res.next_cursor;
                 } while (cursor);
             }
-        } else {
-            // dynamic mode (default)
+        } else if (assets === "dynamic") {
             let cursor: string | undefined;
             do {
                 const res = await cloudinary.api.resources_by_asset_folder(
@@ -146,7 +157,8 @@ export async function deleteDynamicFolderTree(
     }
 
     for (const sub of subfolders) {
-        await deleteDynamicFolderTree(sub);
+        // A fixed-folder prefix already includes assets in every subfolder.
+        await deleteFolderTree(sub, assets === "dynamic" ? "dynamic" : "already-removed");
     }
 
     // 4. Delete the folder itself
@@ -154,6 +166,7 @@ export async function deleteDynamicFolderTree(
         await cloudinary.api.delete_folder(folderPath);
     } catch (error) {
         if (isNotFound(error)) return;
+        if (isCloudinaryRateLimitError(error)) throw error;
         // Don't block report deletion because an empty folder couldn't be removed
         console.warn(
             `Could not delete folder ${folderPath}:`,
